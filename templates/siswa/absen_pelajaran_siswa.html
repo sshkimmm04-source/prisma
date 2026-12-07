@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Absen Pelajaran - PRESMA</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            padding: 30px 20px;
+            color: #19345c;
+            background:
+                radial-gradient(circle at 10% 10%, rgba(96, 165, 250, 0.20), transparent 30%),
+                radial-gradient(circle at 90% 25%, rgba(129, 140, 248, 0.17), transparent 28%),
+                radial-gradient(circle at 50% 100%, rgba(56, 189, 248, 0.15), transparent 35%),
+                linear-gradient(135deg, #edf5ff 0%, #f8faff 45%, #e8f1ff 100%);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .topbar,
+        .brand,
+        .lesson-header,
+        .lesson-title-group,
+        .lesson-status {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .topbar {
+            margin-bottom: 24px;
+        }
+
+        .brand {
+            gap: 11px;
+            color: #1e3a66;
+        }
+
+        .brand-icon {
+            display: flex;
+            width: 44px;
+            height: 44px;
+            align-items: center;
+            justify-content: center;
+            border-radius: 14px;
+            background: #2563eb;
+            color: white;
+            font-size: 22px;
+        }
+
+        .brand-name {
+            font-size: 19px;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .brand-caption {
+            display: block;
+            margin-top: 2px;
+            color: #8292aa;
+            font-size: 9px;
+            letter-spacing: 1.6px;
+        }
+
+        a {
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .back-link {
+            padding: 9px 13px;
+            border: 1px solid #dce7f7;
+            border-radius: 11px;
+            background: #fff;
+            box-shadow: 0 3px 10px rgba(31, 65, 120, 0.05);
+        }
+
+        .back-link:hover {
+            border-color: #b7cdf4;
+            background: #f6f9ff;
+        }
+
+        .page-hero {
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 20px;
+            padding: 27px 30px;
+            border-radius: 22px;
+            background: linear-gradient(120deg, #2563eb, #1748b5);
+            box-shadow: 0 12px 30px rgba(37, 99, 235, 0.18);
+            color: white;
+        }
+
+        .page-hero::after {
+            position: absolute;
+            top: -66px;
+            right: -24px;
+            width: 190px;
+            height: 190px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+            content: "";
+        }
+
+        .page-hero small,
+        .page-hero h1 {
+            position: relative;
+            z-index: 1;
+        }
+
+        .page-hero small {
+            color: #c9dcff;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+        }
+
+        .page-hero h1 {
+            margin: 8px 0 0;
+            font-size: 27px;
+        }
+
+        .holiday,
+        .empty {
+            margin-bottom: 15px;
+            padding: 17px 19px;
+            border-radius: 15px;
+            line-height: 1.6;
+        }
+
+        .holiday {
+            border: 1px solid #f1d48a;
+            background: #fff8df;
+            color: #74520a;
+        }
+
+        .holiday p {
+            margin: 4px 0 0;
+        }
+
+        .empty {
+            border: 1px solid #e3ebf7;
+            background: #fff;
+            color: #71829c;
+            text-align: center;
+            box-shadow: 0 5px 16px rgba(31, 65, 120, 0.05);
+        }
+
+        .lesson-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .lesson-card {
+            padding: 18px;
+            border: 1px solid #e4ecf8;
+            border-left: 4px solid #3476f6;
+            border-radius: 17px;
+            background: #fff;
+            box-shadow: 0 7px 20px rgba(31, 65, 120, 0.07);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .lesson-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 11px 24px rgba(31, 65, 120, 0.11);
+        }
+
+        .lesson-card h2 {
+            margin: 0;
+            color: #1e3a66;
+            font-size: 16px;
+        }
+
+        .lesson-title-group {
+            min-width: 0;
+            gap: 10px;
+        }
+
+        .subject-icon {
+            display: flex;
+            width: 38px;
+            height: 38px;
+            flex: 0 0 38px;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            background: #e8f0ff;
+            font-size: 18px;
+        }
+
+        .lesson-time {
+            padding: 7px 9px;
+            border-radius: 9px;
+            background: #edf4ff;
+            color: #2459d6;
+            font-size: 13px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .lesson-info {
+            margin: 12px 0;
+            color: #71829c;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 7px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .status-done {
+            background: #dcfce9;
+            color: #07845f;
+        }
+
+        .status-waiting {
+            background: #fff1ce;
+            color: #b7791f;
+        }
+
+        .status-empty {
+            background: #fff0e6;
+            color: #b45309;
+        }
+
+        .attendance-link,
+        .attendance-disabled {
+            display: block;
+            margin-top: 14px;
+            padding: 12px;
+            border-radius: 11px;
+            background: linear-gradient(100deg, #3476f6, #2459d6);
+            color: #fff;
+            font-size: 13px;
+            font-weight: 700;
+            text-align: center;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .attendance-link:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 14px rgba(37, 99, 235, 0.2);
+        }
+
+        .attendance-disabled {
+            background: #edf2f8;
+            color: #8292aa;
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 20px 12px;
+            }
+
+            .topbar {
+                margin-bottom: 19px;
+            }
+
+            .brand-icon {
+                width: 40px;
+                height: 40px;
+                border-radius: 12px;
+            }
+
+            .brand-name {
+                font-size: 17px;
+            }
+
+            .back-link {
+                padding: 8px 10px;
+                font-size: 12px;
+            }
+
+            .page-hero {
+                padding: 23px 21px;
+                border-radius: 19px;
+            }
+
+            .page-hero h1 {
+                font-size: 23px;
+            }
+
+            .lesson-card {
+                padding: 14px 13px;
+            }
+
+            .lesson-card h2 {
+                font-size: 14px;
+            }
+
+            .lesson-time {
+                padding: 6px 7px;
+                font-size: 10px;
+            }
+
+            .subject-icon {
+                width: 34px;
+                height: 34px;
+                flex-basis: 34px;
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="container">
+        <header class="topbar">
+            <div class="brand">
+                <span class="brand-icon">🎓</span>
+                <span>
+                    <span class="brand-name">PRESMA</span>
+                    <small class="brand-caption">STUDENT PORTAL</small>
+                </span>
+            </div>
+            <a class="back-link" href="{{ url_for('dashboard_siswa') }}">← Dashboard</a>
+        </header>
+
+        <section class="page-hero">
+            <small>ABSENSI · {{ hari_ini|upper }}</small>
+            <h1>Absen Pelajaran</h1>
+        </section>
+
+        {% if hari_libur %}
+        <section class="holiday" role="status">
+            <strong>Sekolah sedang libur.</strong>
+            {% for libur in hari_libur %}
+            <p>
+                {{ libur.nama_libur }} · {{ libur.jenis_libur }}
+                {% if libur.keterangan %} — {{ libur.keterangan }}{% endif %}
+            </p>
+            {% endfor %}
+        </section>
+        {% elif jadwal_hari_ini %}
+        <section class="lesson-list" aria-label="Daftar pelajaran hari ini">
+            {% for jadwal in jadwal_hari_ini %}
+            <article class="lesson-card">
+                <div class="lesson-header">
+                <div class="lesson-title-group">
+                    <span class="subject-icon">📘</span>
+                    <h2>{{ jadwal.nama_mapel }}</h2>
+                </div>
+                    <span class="lesson-time">{{ jadwal.jam_mulai }}–{{ jadwal.jam_selesai }}</span>
+                </div>
+                <p class="lesson-info">
+                    {% if jadwal.jenis_guru == 'Pengganti' %}
+                    Guru pengganti: {{ jadwal.nama_guru_tampil }}
+                    {% elif jadwal.jenis_guru == 'Jam Kosong' %}
+                    Guru: {{ jadwal.nama_guru_asli }} · Jam pelajaran kosong
+                    {% elif jadwal.jenis_guru == 'Menunggu Admin' %}
+                    Guru: {{ jadwal.nama_guru_asli }} · Menunggu keputusan admin
+                    {% else %}
+                    Guru: {{ jadwal.nama_guru_tampil }}
+                    {% endif %}
+                    <br>Kelas: {{ jadwal.nama_kelas }}
+                </p>
+
+                <div class="lesson-status">
+                    {% if jadwal.status_absensi_tampil == 'Sudah Absen' %}
+                    <span class="status status-done">Sudah hadir</span>
+                    {% elif jadwal.jenis_guru == 'Jam Kosong' %}
+                    <span class="status status-empty">Jam kosong</span>
+                    {% elif jadwal.status_waktu_absen == 'Dapat diakses' and jadwal.sesi_guru_aktif %}
+                    <span class="status status-waiting">Belum absen</span>
+                    {% elif jadwal.status_waktu_absen == 'Dapat diakses' %}
+                    <span class="status status-waiting">Menunggu guru</span>
+                    {% elif jadwal.status_waktu_absen == 'Belum dimulai' %}
+                    <span class="status status-waiting">Belum waktunya</span>
+                    {% else %}
+                    <span class="status status-waiting">Waktu berakhir</span>
+                    {% endif %}
+                </div>
+
+                {% if jadwal.status_absensi_tampil == 'Sudah Absen' %}
+                <span class="attendance-disabled">Absensi tercatat</span>
+                {% elif jadwal.jenis_guru == 'Jam Kosong' %}
+                <span class="attendance-disabled">Absensi tidak dibuka untuk jam kosong</span>
+                {% elif jadwal.status_waktu_absen == 'Dapat diakses' and jadwal.sesi_guru_aktif %}
+                <a class="attendance-link"
+                    href="{{ url_for('verifikasi_absen_siswa', id_jadwal=jadwal.id_jadwal) }}">
+                    Verifikasi wajah untuk absen
+                </a>
+                {% elif jadwal.status_waktu_absen == 'Dapat diakses' %}
+                <span class="attendance-disabled">Menunggu guru memulai pelajaran</span>
+                {% elif jadwal.status_waktu_absen == 'Belum dimulai' %}
+                <span class="attendance-disabled">Absen tersedia mulai {{ jadwal.jam_mulai }}</span>
+                {% else %}
+                <span class="attendance-disabled">Waktu absen telah berakhir</span>
+                {% endif %}
+            </article>
+            {% endfor %}
+        </section>
+        {% else %}
+        <section class="empty">
+            Tidak ada jadwal pelajaran hari ini.
+        </section>
+        {% endif %}
+    </main>
+</body>
+
+</html>

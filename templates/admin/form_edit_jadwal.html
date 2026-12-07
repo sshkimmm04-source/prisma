@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Jadwal Pelajaran</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: #f4f7fb;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 25px;
+            margin: 0;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 650px;
+            background: white;
+            padding: 35px;
+            border-radius: 16px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, .06);
+        }
+
+        h2 {
+            color: #1e293b;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 28px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .group {
+            margin-bottom: 18px;
+        }
+
+        .full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #334155;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #dbe2ea;
+            border-radius: 9px;
+            outline: none;
+            background: white;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, .1);
+        }
+
+        .actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border-radius: 9px;
+            border: none;
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .back {
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        .save {
+            background: #2563eb;
+            color: white;
+        }
+
+        .save:hover {
+            background: #1d4ed8;
+        }
+
+        @media(max-width: 550px) {
+            .container {
+                padding: 25px 20px;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+
+            .full {
+                grid-column: auto;
+            }
+
+            .actions {
+                flex-direction: column-reverse;
+            }
+
+            .btn {
+                text-align: center;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+
+        <h2>Edit Jadwal Pelajaran</h2>
+        <p class="subtitle">Perbarui informasi jadwal pembelajaran.</p>
+
+        <form method="POST">
+            <div class="grid">
+
+                <div class="group">
+                    <label>Kelas</label>
+                    <select name="id_kelas" required>
+                        {% for kelas in daftar_kelas %}
+                        <option value="{{ kelas.id_kelas }}" {% if kelas.id_kelas==jadwal.id_kelas %}selected{% endif
+                            %}>
+                            {{ kelas.nama_kelas }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="group">
+                    <label>Mata Pelajaran</label>
+                    <select name="id_mapel" required>
+                        {% for mapel in daftar_mapel %}
+                        <option value="{{ mapel.id_mapel }}" {% if mapel.id_mapel==jadwal.id_mapel %}selected{% endif
+                            %}>
+                            {{ mapel.nama_mapel }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="group full">
+                    <label>Guru Pengajar</label>
+                    <select name="id_guru" required>
+                        {% for guru in daftar_guru %}
+                        <option value="{{ guru.id_guru }}" {% if guru.id_guru==jadwal.id_guru %}selected{% endif %}>
+                            {{ guru.nama_lengkap }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="group">
+                    <label>Hari</label>
+                    <select name="hari" required>
+                        {% for hari in ['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'] %}
+                        <option value="{{ hari }}" {% if hari==jadwal.hari %}selected{% endif %}>
+                            {{ hari }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="group">
+                    <label>Tahun Ajaran</label>
+                    <input type="text" name="tahun_ajaran" value="{{ jadwal.tahun_ajaran }}" required>
+                </div>
+
+                <div class="group">
+                    <label>Jam Mulai</label>
+                    <input type="time" name="jam_mulai" value="{{ jadwal.jam_mulai }}" required>
+                </div>
+
+                <div class="group">
+                    <label>Jam Selesai</label>
+                    <input type="time" name="jam_selesai" value="{{ jadwal.jam_selesai }}" required>
+                </div>
+
+            </div>
+
+            <div class="actions">
+                <a href="{{ url_for('admin_jadwal_pelajaran') }}" class="btn back">Kembali</a>
+
+                <button type="submit" class="btn save">
+                    Simpan Perubahan
+                </button>
+            </div>
+        </form>
+
+    </div>
+</body>
+
+</html>

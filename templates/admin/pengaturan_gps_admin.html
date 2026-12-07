@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pengaturan GPS Admin</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px 15px;
+            font-family: Arial, sans-serif;
+            background: #eef2f7;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, .08);
+        }
+
+        h2 {
+            color: #183b66;
+            margin-top: 0;
+        }
+
+        .flash-message {
+            padding: 13px 15px;
+            margin-bottom: 18px;
+            border-radius: 7px;
+            border-left: 5px solid;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .flash-success {
+            color: #116329;
+            background: #eaf8ee;
+            border-color: #28a745;
+        }
+
+        .flash-danger {
+            color: #8a1c1c;
+            background: #fdecec;
+            border-color: #dc3545;
+        }
+
+        .description {
+            color: #667085;
+            line-height: 1.6;
+        }
+
+        .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+            margin-top: 22px;
+        }
+
+        .settings-card {
+            padding: 20px;
+            border: 1px solid #dbe3ee;
+            border-radius: 10px;
+            background: #f8fafc;
+        }
+
+        .settings-card h3 {
+            margin: 0;
+            color: #183b66;
+        }
+
+        .settings-card .description {
+            margin-bottom: 12px;
+            font-size: 13px;
+        }
+
+        label {
+            display: block;
+            margin-top: 18px;
+            font-weight: bold;
+            color: #344054;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 12px;
+            margin-top: 8px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+        }
+
+        .help {
+            display: block;
+            margin-top: 6px;
+            color: #667085;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        button,
+        .back {
+            display: inline-block;
+            margin-top: 22px;
+            padding: 12px 18px;
+            border: none;
+            border-radius: 7px;
+            background: #183b66;
+            color: white;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .back {
+            background: #777;
+            margin-left: 5px;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 22px;
+            }
+
+            .settings-grid {
+                grid-template-columns: 1fr;
+            }
+
+            button,
+            .back {
+                width: 100%;
+                text-align: center;
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash-message {% if category == 'success' %}flash-success{% else %}flash-danger{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <h2>Pengaturan GPS</h2>
+        <p class="description">
+            Pengaturan lokasi sekolah untuk absensi masuk/pulang dan radius
+            absensi pelajaran guru diatur secara terpisah.
+        </p>
+
+        <form method="POST">
+            <div class="settings-grid">
+                <section class="settings-card">
+                    <h3>Lokasi dan Radius Sekolah</h3>
+                    <p class="description">
+                        Titik dan batas jarak ini digunakan untuk absensi masuk
+                        dan pulang siswa.
+                    </p>
+
+                    <label>Latitude Sekolah</label>
+                    <input type="number" step="any" name="latitude_sekolah"
+                        value="{{ pengaturan_gps.latitude_sekolah if pengaturan_gps else '' }}"
+                        placeholder="Contoh: -1.6000000" required>
+                    <small class="help">
+                        Titik latitude sekolah yang menjadi pusat area absensi.
+                    </small>
+
+                    <label>Longitude Sekolah</label>
+                    <input type="number" step="any" name="longitude_sekolah"
+                        value="{{ pengaturan_gps.longitude_sekolah if pengaturan_gps else '' }}"
+                        placeholder="Contoh: 103.6000000" required>
+
+                    <label>Radius Absensi Masuk/Pulang (meter)</label>
+                    <input type="number" name="radius_absensi" min="1"
+                        value="{{ pengaturan_gps.radius_absensi if pengaturan_gps else 20 }}"
+                        required>
+                    <small class="help">
+                        Jarak maksimal siswa dari titik sekolah.
+                    </small>
+
+                    <label>Status GPS Sekolah</label>
+                    <select name="status_gps">
+                        <option value="1" {% if pengaturan_gps and pengaturan_gps.status_gps==1 %}selected{% endif %}>
+                            Aktif
+                        </option>
+                        <option value="0" {% if pengaturan_gps and pengaturan_gps.status_gps==0 %}selected{% endif %}>
+                            Nonaktif
+                        </option>
+                    </select>
+                    <small class="help">
+                        Mengaktifkan atau menonaktifkan validasi GPS untuk
+                        absensi masuk dan pulang.
+                    </small>
+                </section>
+
+                <section class="settings-card">
+                    <h3>Radius Absensi Pelajaran (Guru)</h3>
+                    <p class="description">
+                        Radius ini dihitung dari titik GPS guru yang dikunci
+                        saat guru memulai sesi pelajaran.
+                    </p>
+
+                    <label>Radius Absensi Guru (meter)</label>
+                    <input type="number" name="radius_absensi_guru" min="1"
+                        value="{{ pengaturan_gps.radius_absensi_guru if pengaturan_gps else 20 }}"
+                        required>
+                    <small class="help">
+                        Jarak maksimal siswa dari titik guru saat sesi
+                        pelajaran berlangsung.
+                    </small>
+
+                    <label>Akurasi GPS Maksimal (meter)</label>
+                    <input type="number" name="akurasi_maksimal" min="1"
+                        value="{{ pengaturan_gps.akurasi_maksimal if pengaturan_gps else 15 }}"
+                        required>
+                    <small class="help">
+                        Batas toleransi ketelitian GPS yang diterima sistem.
+                    </small>
+
+                    <label>Batas Pembaruan Lokasi Guru (detik)</label>
+                    <input type="number" name="batas_lokasi_kedaluwarsa" min="5"
+                        value="{{ pengaturan_gps.batas_lokasi_kedaluwarsa if pengaturan_gps else 30 }}"
+                        required>
+                    <small class="help">
+                        Batas waktu sebelum lokasi guru dianggap kedaluwarsa.
+                    </small>
+                </section>
+            </div>
+
+            <button type="submit">Simpan Pengaturan</button>
+
+            <a href="{{ url_for('dashboard_admin') }}" class="back">
+                Kembali
+            </a>
+
+        </form>
+
+    </div>
+</body>
+
+</html>

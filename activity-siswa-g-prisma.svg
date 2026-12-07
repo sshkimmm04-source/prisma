@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1530" viewBox="0 0 1500 1530">
+  <defs>
+    <marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0L10 4L0 8Z" fill="#333"/></marker>
+    <style>
+      text{font-family:Arial,sans-serif;fill:#222}.title{font-size:26px;font-weight:bold}.subtitle{font-size:14px;fill:#555}.lane{font-size:17px;font-weight:bold}.menu{font-size:15px;font-weight:bold}.act{font-size:13px}.line{fill:none;stroke:#333;stroke-width:1.6;marker-end:url(#a)}.cell{fill:#fff;stroke:#333;stroke-width:1.3}.decision{fill:#fff;stroke:#333;stroke-width:1.5}
+    </style>
+  </defs>
+  <rect width="1500" height="1530" fill="#fff"/>
+  <text x="750" y="42" text-anchor="middle" class="title">ACTIVITY DIAGRAM SISWA — G-PRISMA</text>
+  <text x="750" y="67" text-anchor="middle" class="subtitle">Setiap bagian menunjukkan alur mandiri dari fitur yang digunakan siswa</text>
+  <rect x="70" y="95" width="1360" height="1370" fill="#fff" stroke="#222" stroke-width="2"/>
+  <rect x="70" y="95" width="1360" height="42" fill="#f1f5f9" stroke="#222" stroke-width="1.5"/>
+  <text x="410" y="123" text-anchor="middle" class="lane">SISWA</text>
+  <text x="1090" y="123" text-anchor="middle" class="lane">SISTEM</text>
+  <path d="M750 95V1465" stroke="#222" stroke-width="1.5"/>
+
+  <!-- Registration -->
+  <text x="750" y="164" text-anchor="middle" class="menu">REGISTRASI SISWA</text>
+  <circle cx="410" cy="184" r="7" fill="#111"/><path d="M410 191V201" class="line"/>
+  <rect x="120" y="201" width="500" height="43" rx="8" class="cell"/><text x="370" y="227" text-anchor="middle" class="act">Mengisi NISN, nama, email, password, dan kelas</text><path d="M620 223H880" class="line"/>
+  <rect x="880" y="201" width="500" height="43" rx="8" class="cell"/><text x="1130" y="227" text-anchor="middle" class="act">Memeriksa data dan menampilkan formulir foto wajah</text>
+  <path d="M1130 244V258H620V275" class="line"/>
+  <rect x="120" y="275" width="500" height="40" rx="8" class="cell"/><text x="370" y="300" text-anchor="middle" class="act">Mengambil foto wajah dan mengirim pendaftaran</text><path d="M620 295H880" class="line"/>
+  <rect x="880" y="275" width="500" height="40" rx="8" class="cell"/><text x="1130" y="300" text-anchor="middle" class="act">Menyimpan akun dan menampilkan hasil pendaftaran</text>
+
+  <!-- Login -->
+  <rect x="70" y="325" width="1360" height="185" fill="#fff" stroke="#888"/><path d="M750 325V510" stroke="#888"/>
+  <text x="750" y="347" text-anchor="middle" class="menu">LOGIN DAN DASHBOARD</text>
+  <circle cx="410" cy="367" r="7" fill="#111"/><path d="M410 374V383" class="line"/>
+  <rect x="120" y="383" width="500" height="43" rx="8" class="cell"/><text x="370" y="409" text-anchor="middle" class="act">Memasukkan NISN / email dan password</text><path d="M620 405H880" class="line"/>
+  <rect x="880" y="383" width="500" height="43" rx="8" class="cell"/><text x="1130" y="409" text-anchor="middle" class="act">Memeriksa akun dan status hari libur</text>
+  <path d="M1130 426V440H620V457" class="line"/>
+  <rect x="120" y="457" width="500" height="40" rx="8" class="cell"/><text x="370" y="482" text-anchor="middle" class="act">Masuk ke akun</text><path d="M620 477H880" class="line"/>
+  <rect x="880" y="457" width="500" height="40" rx="8" class="cell"/><text x="1130" y="482" text-anchor="middle" class="act">Menampilkan dashboard, jadwal, dan status kehadiran</text>
+
+  <!-- Daily attendance -->
+  <rect x="70" y="515" width="1360" height="185" fill="#fff" stroke="#888"/><path d="M750 515V700" stroke="#888"/>
+  <text x="750" y="537" text-anchor="middle" class="menu">ABSENSI MASUK / PULANG</text>
+  <circle cx="410" cy="557" r="7" fill="#111"/><path d="M410 564V573" class="line"/>
+  <rect x="120" y="573" width="500" height="43" rx="8" class="cell"/><text x="370" y="599" text-anchor="middle" class="act">Memilih Masuk atau Pulang</text><path d="M620 595H880" class="line"/>
+  <rect x="880" y="573" width="500" height="43" rx="8" class="cell"/><text x="1130" y="599" text-anchor="middle" class="act">Memeriksa jadwal dan menyiapkan verifikasi</text>
+  <path d="M1130 616V630H620V647" class="line"/>
+  <rect x="120" y="647" width="500" height="40" rx="8" class="cell"/><text x="370" y="672" text-anchor="middle" class="act">Memindai wajah dan mengirim lokasi GPS</text><path d="M620 667H880" class="line"/>
+  <rect x="880" y="647" width="500" height="40" rx="8" class="cell"/><text x="1130" y="672" text-anchor="middle" class="act">Memvalidasi dan menyimpan waktu serta status absensi</text>
+
+  <!-- Lesson attendance -->
+  <rect x="70" y="705" width="1360" height="185" fill="#fff" stroke="#888"/><path d="M750 705V890" stroke="#888"/>
+  <text x="750" y="727" text-anchor="middle" class="menu">ABSENSI PELAJARAN</text>
+  <circle cx="410" cy="747" r="7" fill="#111"/><path d="M410 754V763" class="line"/>
+  <rect x="120" y="763" width="500" height="43" rx="8" class="cell"/><text x="370" y="789" text-anchor="middle" class="act">Memilih jadwal pelajaran yang sedang berlangsung</text><path d="M620 785H880" class="line"/>
+  <rect x="880" y="763" width="500" height="43" rx="8" class="cell"/><text x="1130" y="789" text-anchor="middle" class="act">Memeriksa jadwal, jam, dan status guru</text>
+  <path d="M1130 806V820H620V837" class="line"/>
+  <rect x="120" y="837" width="500" height="40" rx="8" class="cell"/><text x="370" y="862" text-anchor="middle" class="act">Memverifikasi wajah dan mengirim lokasi GPS</text><path d="M620 857H880" class="line"/>
+  <rect x="880" y="837" width="500" height="40" rx="8" class="cell"/><text x="1130" y="862" text-anchor="middle" class="act">Memvalidasi dan mencatat absensi pelajaran</text>
+
+  <!-- Sick/permit -->
+  <rect x="70" y="895" width="1360" height="185" fill="#fff" stroke="#888"/><path d="M750 895V1080" stroke="#888"/>
+  <text x="750" y="917" text-anchor="middle" class="menu">PENGAJUAN SAKIT / IZIN</text>
+  <circle cx="410" cy="937" r="7" fill="#111"/><path d="M410 944V953" class="line"/>
+  <rect x="120" y="953" width="500" height="43" rx="8" class="cell"/><text x="370" y="979" text-anchor="middle" class="act">Mengisi jenis, tanggal, dan keterangan</text><path d="M620 975H880" class="line"/>
+  <rect x="880" y="953" width="500" height="43" rx="8" class="cell"/><text x="1130" y="979" text-anchor="middle" class="act">Menampilkan formulir dan menerima data pengajuan</text>
+  <path d="M1130 996V1010H620V1027" class="line"/>
+  <rect x="120" y="1027" width="500" height="40" rx="8" class="cell"/><text x="370" y="1052" text-anchor="middle" class="act">Melampirkan bukti bila diminta lalu mengirim</text><path d="M620 1047H880" class="line"/>
+  <rect x="880" y="1027" width="500" height="40" rx="8" class="cell"/><text x="1130" y="1052" text-anchor="middle" class="act">Menyimpan pengajuan dan menampilkan statusnya</text>
+
+  <!-- Status -->
+  <rect x="70" y="1085" width="1360" height="185" fill="#fff" stroke="#888"/><path d="M750 1085V1270" stroke="#888"/>
+  <text x="750" y="1107" text-anchor="middle" class="menu">MELIHAT STATUS DAN JADWAL</text>
+  <circle cx="410" cy="1127" r="7" fill="#111"/><path d="M410 1134V1143" class="line"/>
+  <rect x="120" y="1143" width="500" height="43" rx="8" class="cell"/><text x="370" y="1169" text-anchor="middle" class="act">Membuka dashboard atau jadwal hari ini</text><path d="M620 1165H880" class="line"/>
+  <rect x="880" y="1143" width="500" height="43" rx="8" class="cell"/><text x="1130" y="1169" text-anchor="middle" class="act">Menampilkan jadwal, guru, status absensi dan pengajuan</text>
+  <path d="M1130 1186V1200H620V1217" class="line"/>
+  <rect x="120" y="1217" width="500" height="40" rx="8" class="cell"/><text x="370" y="1242" text-anchor="middle" class="act">Memeriksa informasi terbaru</text><path d="M620 1237H880" class="line"/>
+  <rect x="880" y="1217" width="500" height="40" rx="8" class="cell"/><text x="1130" y="1242" text-anchor="middle" class="act">Memperbarui tampilan berdasarkan data tersimpan</text>
+
+  <!-- Logout -->
+  <rect x="70" y="1275" width="1360" height="165" fill="#fff" stroke="#888"/><path d="M750 1275V1440" stroke="#888"/>
+  <text x="750" y="1297" text-anchor="middle" class="menu">KELUAR DARI AKUN</text>
+  <circle cx="410" cy="1317" r="7" fill="#111"/><path d="M410 1324V1333" class="line"/>
+  <rect x="120" y="1333" width="500" height="43" rx="8" class="cell"/><text x="370" y="1359" text-anchor="middle" class="act">Memilih tombol Keluar</text><path d="M620 1355H880" class="line"/>
+  <rect x="880" y="1333" width="500" height="43" rx="8" class="cell"/><text x="1130" y="1359" text-anchor="middle" class="act">Menghapus sesi dan mengakhiri akses akun</text>
+  <path d="M1130 1376V1390" class="line"/>
+  <circle cx="1130" cy="1410" r="14" fill="#fff" stroke="#222" stroke-width="2"/><circle cx="1130" cy="1410" r="8" fill="#222"/>
+  <text x="750" y="1450" text-anchor="middle" class="subtitle">Jika hari libur atau validasi wajah / GPS gagal, sistem menampilkan pemberitahuan dan absensi tidak disimpan.</text>
+</svg>

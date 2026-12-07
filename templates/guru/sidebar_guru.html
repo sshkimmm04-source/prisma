@@ -1,0 +1,180 @@
+<style>
+    /* SIDEBAR GURU G-PRISMA */
+    .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 250px;
+        height: 100vh;
+        background: #075c3b;
+        color: #fff;
+        padding: 25px 18px;
+        display: flex;
+        flex-direction: column;
+        box-sizing: border-box;
+        z-index: 1000;
+        transition: transform 0.3s ease;
+    }
+
+    /* BRAND */
+    .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 5px 8px 30px;
+    }
+
+    .brand-icon {
+        width: 43px;
+        height: 43px;
+        background: #287b61;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 23px;
+    }
+
+    .brand-name {
+        font-size: 19px;
+        font-weight: 700;
+    }
+
+    .brand-sub {
+        font-size: 12px;
+        color: #c5e5d8;
+        margin-top: 3px;
+    }
+
+    /* MENU */
+    .menu-title {
+        font-size: 11px;
+        font-weight: 600;
+        color: #a8d3c1;
+        letter-spacing: 1.2px;
+        padding: 0 10px;
+        margin-bottom: 12px;
+    }
+
+    .menu {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+    }
+
+    .menu a {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 13px;
+        color: #e4f3ec;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 500;
+        border-radius: 10px;
+        transition: all 0.2s ease;
+    }
+
+    .menu a:hover {
+        background: #176d50;
+        color: #fff;
+    }
+
+    .menu a.active {
+        background: #287b61;
+        color: #fff;
+        font-weight: 600;
+    }
+
+    .menu-icon {
+        width: 22px;
+        text-align: center;
+        font-size: 17px;
+    }
+
+    /* LOGOUT */
+    .sidebar-bottom {
+        margin-top: auto;
+        padding-top: 20px;
+        border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .logout {
+        display: block;
+        padding: 12px 13px;
+        color: #f0f8f4;
+        text-decoration: none;
+        font-size: 14px;
+        border-radius: 10px;
+    }
+
+    .logout:hover {
+        background: rgba(255, 255, 255, 0.12);
+        color: #fff;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 768px) {
+        .sidebar {
+            width: 250px;
+            transform: translateX(-100%);
+        }
+
+        .sidebar.active {
+            transform: translateX(0);
+        }
+    }
+</style>
+
+<aside class="sidebar" id="sidebar">
+    <div class="brand">
+        <div class="brand-icon">📚</div>
+        <div>
+            <div class="brand-name">G-PRISMA</div>
+            <div class="brand-sub">Portal Guru</div>
+        </div>
+    </div>
+
+    <div class="menu-title">MENU UTAMA</div>
+
+    <nav class="menu">
+        <a href="/guru/dashboard" class="{% if request.endpoint == 'dashboard_guru' %}active{% endif %}">
+            <span class="menu-icon">⌂</span> Dashboard
+        </a>
+
+        <a href="{{ url_for('guru_konfirmasi_kehadiran') }}"
+            class="{% if request.endpoint == 'guru_konfirmasi_kehadiran' %}active{% endif %}">
+            <span class="menu-icon">📋</span> Konfirmasi Kehadiran
+        </a>
+
+        <a href="{{ url_for('guru_jadwal_mengajar') }}"
+            class="{% if request.endpoint == 'guru_jadwal_mengajar' %}active{% endif %}">
+            <span class="menu-icon">📅</span> Jadwal Mengajar
+        </a>
+
+        {% if kelas_wali %}
+        <a href="/guru/siswa">
+            <span class="menu-icon">👥</span> Data Siswa
+        </a>
+
+        <a href="/guru/absensi">
+            <span class="menu-icon">📋</span> Rekap Absensi
+        </a>
+
+        <a href="{{ url_for('rekap_keterangan_guru') }}">
+            <span class="menu-icon">📝</span> Rekap Sakit & Izin
+        </a>
+        {% endif %}
+
+        <a href="{{ url_for('guru_pengaturan_profil') }}"
+            class="{% if request.endpoint == 'guru_pengaturan_profil' %}active{% endif %}">
+            <span class="menu-icon">⚙️</span> Pengaturan Profil
+        </a>
+    </nav>
+
+    <div class="sidebar-bottom">
+        <a href="{{ url_for('logout_guru') }}" class="logout">
+            ↪ Keluar dari Akun
+        </a>
+    </div>
+</aside>

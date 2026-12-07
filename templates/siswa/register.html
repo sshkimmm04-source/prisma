@@ -1,0 +1,167 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pendaftaran Siswa & Wajah - E-Absensi</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        #video-kamera {
+            transform: scaleX(1);
+        }
+
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            background: white;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="card" style="max-width: 480px;">
+        <div class="header-title">
+            <h2>Daftar Akun & Wajah</h2>
+            <p>Lengkapi data dan ambil foto wajah untuk absensi</p>
+        </div>
+
+        <form action="{{ url_for('register') }}" method="POST" id="form-register">
+
+            <div class="form-group">
+                <label for="nisn">Nomor Induk Siswa Nasional (NISN)</label>
+                <input type="text" id="nisn" name="nisn"
+                       placeholder="Masukkan NISN" required>
+            </div>
+
+            <div class="form-group" style="margin-top: 12px;">
+                <label for="nama">Nama Lengkap</label>
+                <input type="text" id="nama" name="nama"
+                       placeholder="Masukkan Nama Lengkap" required>
+            </div>
+
+            <div class="form-group" style="margin-top: 12px;">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email"
+                       placeholder="Masukkan Email Aktif" required>
+            </div>
+
+            <div class="form-group" style="margin-top: 12px;">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password"
+                       placeholder="Buat Password" required>
+            </div>
+
+            <!-- PILIH KELAS -->
+            <div class="form-group" style="margin-top: 12px;">
+                <label for="kelas_id">Pilih Kelas</label>
+
+                <select id="kelas_id" name="kelas_id" required>
+                    <option value="">-- Pilih Kelas Anda --</option>
+
+                    {% for kelas in daftar_kelas %}
+                    <option value="{{ kelas.id_kelas }}">
+                        {{ kelas.nama_kelas }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- KAMERA -->
+            <div style="margin-top: 16px;">
+                <label style="display: block; font-size: 13px;
+                    font-weight: 500; color: #334155; margin-bottom: 6px;">
+                    Ambil Foto Wajah
+                </label>
+
+                <div style="background-color: #0f172a;
+                    border-radius: 8px; overflow: hidden;
+                    position: relative; height: 200px;
+                    display: flex; justify-content: center;
+                    align-items: center;">
+
+                    <video id="video-kamera" autoplay playsinline
+                        style="width: 100%; height: 100%; object-fit: cover;">
+                    </video>
+
+                    <canvas id="canvas-foto" style="display: none;"></canvas>
+                </div>
+
+                <button type="button" id="btn-capture"
+                    style="width: 100%; margin-top: 8px;
+                    background-color: #475569; color: white;
+                    border: none; padding: 8px;
+                    border-radius: 6px; cursor: pointer;
+                    font-size: 13px;">
+                    📸 Ambil Foto Wajah
+                </button>
+
+                <p id="status-foto"
+                    style="font-size: 12px; color: #b91c1c;
+                    margin-top: 4px; text-align: center;">
+                    ⚠️ Anda belum mengambil foto wajah!
+                </p>
+            </div>
+
+            <input type="hidden" id="foto_wajah" name="foto_wajah" required>
+
+            <button type="submit" class="btn-primary"
+                style="margin-top: 16px; background-color: #94a3b8;
+                cursor: not-allowed;" id="btn-submit" disabled>
+                Daftar Sekarang
+            </button>
+        </form>
+
+        <div style="text-align: center; margin-top: 16px;">
+            <a href="/" style="font-size: 14px; color: #2563eb;
+                text-decoration: none;">
+                Sudah punya akun? Login di sini
+            </a>
+        </div>
+    </div>
+
+    <!-- SCRIPT KAMERA -->
+    <script>
+        const video = document.getElementById('video-kamera');
+        const canvas = document.getElementById('canvas-foto');
+        const btnCapture = document.getElementById('btn-capture');
+        const inputFoto = document.getElementById('foto_wajah');
+        const statusFoto = document.getElementById('status-foto');
+        const btnSubmit = document.getElementById('btn-submit');
+
+        navigator.mediaDevices.getUserMedia({ video: true })
+            .then((stream) => {
+                video.srcObject = stream;
+            })
+            .catch((err) => {
+                alert("Gagal menyalakan kamera! Pastikan izin kamera di browser aktif.");
+            });
+
+        btnCapture.addEventListener('click', () => {
+            if (!video.videoWidth || !video.videoHeight) {
+                alert("Kamera belum siap. Silakan tunggu sebentar.");
+                return;
+            }
+
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+
+            const context = canvas.getContext('2d');
+            context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+            const dataURL = canvas.toDataURL('image/png');
+            inputFoto.value = dataURL;
+
+            statusFoto.innerHTML =
+                "<span style='color: #166534;'>✅ Foto wajah berhasil diambil!</span>";
+
+            btnSubmit.disabled = false;
+            btnSubmit.style.backgroundColor = "#2563eb";
+            btnSubmit.style.cursor = "pointer";
+        });
+    </script>
+</body>
+</html>

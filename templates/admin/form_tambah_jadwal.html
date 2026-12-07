@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tambah Jadwal Pelajaran</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: #f4f7fb;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 25px;
+        }
+
+        .form-container {
+            width: 100%;
+            max-width: 650px;
+            background: white;
+            padding: 35px;
+            border-radius: 16px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
+        }
+
+        .form-header {
+            margin-bottom: 28px;
+        }
+
+        .form-header h2 {
+            color: #1e293b;
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .form-header p {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group.full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #334155;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 13px 14px;
+            border: 1px solid #dbe2ea;
+            border-radius: 9px;
+            font-size: 14px;
+            background: white;
+            outline: none;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border-radius: 9px;
+            border: none;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-back {
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        .btn-save {
+            background: #2563eb;
+            color: white;
+        }
+
+        .btn-save:hover {
+            background: #1d4ed8;
+        }
+
+        @media (max-width: 550px) {
+            .form-container {
+                padding: 25px 20px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+
+            .form-actions {
+                flex-direction: column-reverse;
+            }
+
+            .btn {
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="form-container">
+
+        <div class="form-header">
+            <h2>Tambah Jadwal Pelajaran</h2>
+            <p>Lengkapi informasi kelas, mata pelajaran, guru, dan waktu pembelajaran.</p>
+        </div>
+
+        <form method="POST">
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label>Kelas</label>
+                    <select name="id_kelas" required>
+                        <option value="">Pilih Kelas</option>
+                        {% for kelas in daftar_kelas %}
+                        <option value="{{ kelas.id_kelas }}">
+                            {{ kelas.nama_kelas }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Mata Pelajaran</label>
+                    <select name="id_mapel" required>
+                        <option value="">Pilih Mata Pelajaran</option>
+                        {% for mapel in daftar_mapel %}
+                        <option value="{{ mapel.id_mapel }}">
+                            {{ mapel.nama_mapel }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group full">
+                    <label>Guru Pengajar</label>
+                    <select name="id_guru" required>
+                        <option value="">Pilih Guru</option>
+                        {% for guru in daftar_guru %}
+                        <option value="{{ guru.id_guru }}">
+                            {{ guru.nama_lengkap }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Hari</label>
+                    <select name="hari" required>
+                        <option value="">Pilih Hari</option>
+                        <option>Senin</option>
+                        <option>Selasa</option>
+                        <option>Rabu</option>
+                        <option>Kamis</option>
+                        <option>Jumat</option>
+                        <option>Sabtu</option>
+                        <option>Minggu</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Tahun Ajaran</label>
+                    <input type="text" name="tahun_ajaran" placeholder="Contoh: 2026/2027" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Jam Mulai</label>
+                    <input type="time" name="jam_mulai" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Jam Selesai</label>
+                    <input type="time" name="jam_selesai" required>
+                </div>
+
+            </div>
+
+            <div class="form-actions">
+                <a href="{{ url_for('admin_jadwal_pelajaran') }}" class="btn btn-back">
+                    Kembali
+                </a>
+
+                <button type="submit" class="btn btn-save">
+                    Simpan Jadwal
+                </button>
+            </div>
+
+        </form>
+    </div>
+
+</body>
+
+</html>

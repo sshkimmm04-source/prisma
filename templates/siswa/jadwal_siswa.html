@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jadwal Pelajaran - PRESMA</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            padding: 30px 20px;
+            color: #19345c;
+            background:
+                radial-gradient(circle at 10% 10%, rgba(96, 165, 250, 0.20), transparent 30%),
+                radial-gradient(circle at 90% 25%, rgba(129, 140, 248, 0.17), transparent 28%),
+                radial-gradient(circle at 50% 100%, rgba(56, 189, 248, 0.15), transparent 35%),
+                linear-gradient(135deg, #edf5ff 0%, #f8faff 45%, #e8f1ff 100%);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .topbar,
+        .week-navigation,
+        .day-summary,
+        .lesson-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .topbar {
+            margin-bottom: 24px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            color: #1e3a66;
+        }
+
+        .brand-icon {
+            display: flex;
+            width: 44px;
+            height: 44px;
+            align-items: center;
+            justify-content: center;
+            border-radius: 14px;
+            background: #2563eb;
+            color: white;
+            font-size: 22px;
+        }
+
+        .brand-name {
+            font-size: 19px;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .brand-caption {
+            display: block;
+            margin-top: 2px;
+            color: #8292aa;
+            font-size: 9px;
+            letter-spacing: 1.6px;
+        }
+
+        a {
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .back-link {
+            padding: 10px 14px;
+            border: 1px solid #dce7f7;
+            border-radius: 12px;
+            background: #fff;
+            box-shadow: 0 3px 10px rgba(31, 65, 120, 0.05);
+        }
+
+        .back-link:hover {
+            border-color: #b7cdf4;
+            background: #f6f9ff;
+        }
+
+        .intro {
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 20px;
+            padding: 25px 29px;
+            border-radius: 22px;
+            background: linear-gradient(120deg, #2563eb, #1748b5);
+            box-shadow: 0 12px 30px rgba(37, 99, 235, 0.18);
+            color: white;
+        }
+
+        .intro::after {
+            position: absolute;
+            top: -72px;
+            right: -24px;
+            width: 205px;
+            height: 205px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+            content: "";
+        }
+
+        .intro small,
+        .intro h1 {
+            position: relative;
+            z-index: 1;
+        }
+
+        .intro small {
+            color: #c9dcff;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+        }
+
+        .intro h1 {
+            margin: 8px 0 0;
+            font-size: 27px;
+        }
+
+        .week-navigation {
+            margin: 20px 0;
+            padding: 13px;
+            border: 1px solid rgba(220, 231, 247, 0.9);
+            border-radius: 16px;
+            background: #fff;
+            box-shadow: 0 6px 18px rgba(31, 65, 120, 0.06);
+        }
+
+        .week-navigation a,
+        .week-disabled {
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: linear-gradient(100deg, #3476f6, #2459d6);
+            color: white;
+            text-align: center;
+            font-size: 13px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .week-navigation a:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 5px 12px rgba(37, 99, 235, 0.2);
+        }
+
+        .week-disabled {
+            background: #edf2f8;
+            color: #8292aa;
+        }
+
+        .week-range {
+            color: #405574;
+            font-size: 14px;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .day-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .day-card {
+            overflow: hidden;
+            border: 1px solid #e3ebf7;
+            border-radius: 17px;
+            background: #fff;
+            box-shadow: 0 6px 18px rgba(31, 65, 120, 0.06);
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .day-card:hover,
+        .day-card[open] {
+            border-color: #c7d8f4;
+            box-shadow: 0 9px 22px rgba(31, 65, 120, 0.09);
+        }
+
+        .day-card summary {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 17px 19px;
+            background: #fff;
+            cursor: pointer;
+            list-style: none;
+            transition: background 0.2s;
+        }
+
+        .day-card summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .day-card summary::after {
+            display: flex;
+            width: 28px;
+            height: 28px;
+            flex: 0 0 28px;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: #edf4ff;
+            color: #2459d6;
+            content: "+";
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .day-card[open] summary::after {
+            content: "−";
+        }
+
+        .day-card summary:hover {
+            background: #f8faff;
+        }
+
+        .day-card[open] summary {
+            border-bottom: 1px solid #edf1f8;
+        }
+
+        .day-title {
+            color: #1e3a66;
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        .day-count {
+            padding: 5px 9px;
+            border-radius: 20px;
+            background: #edf4ff;
+            color: #2459d6;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .holiday-badge {
+            padding: 5px 9px;
+            border-radius: 20px;
+            background: #fff3cf;
+            color: #91620b;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .day-content {
+            padding: 16px;
+            background: #fff;
+        }
+
+        .lesson {
+            padding: 15px;
+            border: 1px solid #e8eef8;
+            border-left: 4px solid #3476f6;
+            border-radius: 13px;
+            background: #fbfdff;
+            box-shadow: 0 3px 10px rgba(31, 65, 120, 0.04);
+        }
+
+        .lesson + .lesson {
+            margin-top: 10px;
+        }
+
+        .lesson h2 {
+            margin: 0;
+            color: #1e3a66;
+            font-size: 16px;
+        }
+
+        .lesson p,
+        .empty-day,
+        .holiday-info p {
+            margin: 7px 0 0;
+            color: #71829c;
+            font-size: 13px;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .empty-day {
+            margin: 0;
+            padding: 12px;
+            border-radius: 10px;
+            background: #f7faff;
+        }
+
+        .holiday-info {
+            padding: 12px;
+            border-radius: 10px;
+            background: #fff8df;
+            color: #74520a;
+        }
+
+        .holiday-info p {
+            color: #74520a;
+        }
+
+        @media (max-width: 560px) {
+            body {
+                padding: 20px 13px;
+            }
+
+            .topbar {
+                margin-bottom: 19px;
+            }
+
+            .brand-icon {
+                width: 40px;
+                height: 40px;
+                border-radius: 12px;
+            }
+
+            .brand-name {
+                font-size: 17px;
+            }
+
+            .back-link {
+                padding: 8px 10px;
+                font-size: 12px;
+            }
+
+            .intro {
+                padding: 23px 21px;
+                border-radius: 19px;
+            }
+
+            .intro h1 {
+                font-size: 22px;
+            }
+
+            .week-navigation {
+                gap: 7px;
+                padding: 10px;
+            }
+
+            .week-navigation a,
+            .week-disabled {
+                padding: 9px 7px;
+                font-size: 11px;
+            }
+
+            .week-range {
+                font-size: 12px;
+            }
+
+            .day-card summary {
+                padding: 14px 12px;
+            }
+
+            .day-title {
+                font-size: 13px;
+            }
+
+            .day-count,
+            .holiday-badge {
+                font-size: 10px;
+            }
+
+            .day-content {
+                padding: 11px;
+            }
+
+            .lesson {
+                padding: 12px;
+            }
+
+            .lesson h2 {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="container">
+        <header class="topbar">
+            <div class="brand">
+                <span class="brand-icon">🎓</span>
+                <span>
+                    <span class="brand-name">PRESMA</span>
+                    <small class="brand-caption">STUDENT PORTAL</small>
+                </span>
+            </div>
+            <a class="back-link" href="{{ url_for('dashboard_siswa') }}">← Dashboard</a>
+        </header>
+
+        <section class="intro">
+            <small>JADWAL SISWA</small>
+            <h1>Jadwal Pelajaran Mingguan</h1>
+        </section>
+
+        <nav class="week-navigation" aria-label="Navigasi minggu jadwal">
+            {% if minggu > 0 %}
+            <a href="{{ url_for('jadwal_siswa', minggu=minggu - 1) }}">← Minggu Sebelumnya</a>
+            {% else %}
+            <span class="week-disabled">Mulai Besok</span>
+            {% endif %}
+
+            <span class="week-range">
+                {{ tanggal_mulai.strftime('%d/%m/%Y') }} – {{ tanggal_selesai.strftime('%d/%m/%Y') }}
+            </span>
+
+            <a href="{{ url_for('jadwal_siswa', minggu=minggu + 1) }}">Minggu Berikutnya →</a>
+        </nav>
+
+        <section class="day-list" aria-label="Jadwal per hari">
+            {% for hari in jadwal_mingguan %}
+            <details class="day-card">
+                <summary>
+                    <span class="day-summary">
+                        <span class="day-title">{{ hari.hari }}, {{ hari.tanggal.strftime('%d/%m/%Y') }}</span>
+                        {% if hari.hari_libur %}
+                        <span class="holiday-badge">Sekolah Libur</span>
+                        {% else %}
+                        <span class="day-count">{{ hari.jadwal|length }} pelajaran</span>
+                        {% endif %}
+                    </span>
+                </summary>
+
+                <div class="day-content">
+                    {% if hari.hari_libur %}
+                    <div class="holiday-info">
+                        {% for libur in hari.hari_libur %}
+                        <p>
+                            <strong>{{ libur.nama_libur }}</strong> · {{ libur.jenis_libur }}
+                            {% if libur.keterangan %} — {{ libur.keterangan }}{% endif %}
+                        </p>
+                        {% endfor %}
+                    </div>
+                    {% elif hari.jadwal %}
+                    {% for jadwal in hari.jadwal %}
+                    <article class="lesson">
+                        <div class="lesson-header">
+                            <h2>{{ jadwal.nama_mapel }}</h2>
+                            <span class="day-count">{{ jadwal.jam_mulai }} – {{ jadwal.jam_selesai }}</span>
+                        </div>
+                        <p>
+                            Guru: {{ jadwal.nama_guru }}<br>
+                            Kelas: {{ jadwal.nama_kelas }}
+                        </p>
+                    </article>
+                    {% endfor %}
+                    {% else %}
+                    <p class="empty-day">Tidak ada jadwal pelajaran pada hari ini.</p>
+                    {% endif %}
+                </div>
+            </details>
+            {% endfor %}
+        </section>
+    </main>
+</body>
+
+</html>

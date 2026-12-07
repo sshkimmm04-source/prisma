@@ -1,0 +1,106 @@
+.admin-menu-toggle,
+.admin-sidebar-backdrop {
+    display: none;
+}
+
+.admin-menu-toggle {
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 4px;
+    padding: 0;
+    border: 0;
+    border-radius: 12px;
+    background: #183b66;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.22);
+    cursor: pointer;
+}
+
+.admin-menu-toggle span {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #ffffff;
+}
+
+.admin-sidebar-backdrop {
+    padding: 0;
+    border: 0;
+    background: rgba(15, 23, 42, 0.48);
+}
+
+.sidebar a.admin-notification-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.admin-notification-badge {
+    display: inline-flex;
+    min-width: 20px;
+    height: 20px;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: #e53935;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+@media (max-width: 700px) {
+    body.admin-sidebar-enhanced .admin-menu-toggle {
+        display: flex;
+        position: fixed;
+        top: 14px;
+        left: 14px;
+        z-index: 1500;
+        width: 46px;
+        height: 46px;
+    }
+
+    body.admin-sidebar-enhanced aside.sidebar {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        z-index: 1400 !important;
+        width: min(290px, 86vw) !important;
+        height: 100vh !important;
+        max-height: 100vh;
+        margin: 0 !important;
+        overflow-y: auto !important;
+        transform: translateX(-105%) !important;
+        visibility: hidden;
+        transition: transform 0.25s ease, visibility 0.25s ease;
+    }
+
+    body.admin-sidebar-enhanced aside.sidebar.admin-sidebar-open {
+        transform: translateX(0) !important;
+        visibility: visible;
+    }
+
+    body.admin-sidebar-enhanced .admin-sidebar-backdrop.is-open {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 1300;
+        width: 100%;
+        height: 100%;
+    }
+
+    body.admin-sidebar-enhanced main.main {
+        width: 100%;
+        margin-left: 0 !important;
+        padding-top: 74px !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.admin-sidebar-enhanced aside.sidebar {
+        transition: none;
+    }
+}

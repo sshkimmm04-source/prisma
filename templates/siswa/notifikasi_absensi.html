@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ judul }} - E-Absensi</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background:
+                radial-gradient(circle at top left, #dbeafe, transparent 40%),
+                linear-gradient(135deg, #eff6ff, #f8fafc);
+        }
+
+        .notification-card {
+            width: 100%;
+            max-width: 450px;
+            background: rgba(255, 255, 255, 0.96);
+            border: 1px solid #e5edf8;
+            border-radius: 25px;
+            padding: 35px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(30, 64, 175, 0.12);
+            animation: muncul .6s ease;
+        }
+
+        @keyframes muncul {
+            from {
+                opacity: 0;
+                transform: translateY(25px) scale(.97);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .top-label {
+            color: #64748b;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            margin-bottom: 28px;
+        }
+
+        .notification-icon {
+            width: 95px;
+            height: 95px;
+            margin: 0 auto 23px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 48px;
+            font-weight: bold;
+            animation: pop .6s ease;
+        }
+
+        @keyframes pop {
+            0% {
+                transform: scale(0);
+            }
+
+            70% {
+                transform: scale(1.15);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .warning {
+            background: #fef3c7;
+            color: #d97706;
+            border: 7px solid #fffbeb;
+            box-shadow: 0 0 0 2px #fde68a;
+        }
+
+        .error {
+            background: #fee2e2;
+            color: #dc2626;
+            border: 7px solid #fef2f2;
+            box-shadow: 0 0 0 2px #fecaca;
+        }
+
+        .info {
+            background: #dbeafe;
+            color: #2563eb;
+            border: 7px solid #eff6ff;
+            box-shadow: 0 0 0 2px #bfdbfe;
+        }
+
+        h1 {
+            color: #172554;
+            font-size: 26px;
+            margin-bottom: 12px;
+            font-weight: 800;
+        }
+
+        .subtitle {
+            color: #64748b;
+            font-size: 13px;
+            line-height: 1.8;
+            margin-bottom: 25px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            margin-bottom: 25px;
+        }
+
+        .warning-badge {
+            background: #fef3c7;
+            color: #b45309;
+        }
+
+        .error-badge {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .info-badge {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .message-box {
+            background: #f8fafc;
+            border: 1px solid #e5edf8;
+            border-radius: 15px;
+            padding: 17px;
+            color: #475569;
+            font-size: 13px;
+            line-height: 1.7;
+            margin-bottom: 25px;
+        }
+
+        .btn-dashboard {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            border-radius: 12px;
+            background: linear-gradient(120deg, #2563eb, #1d4ed8);
+            color: white;
+            font-size: 14px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: .3s;
+            box-shadow: 0 7px 17px rgba(37, 99, 235, .18);
+        }
+
+        .btn-dashboard:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 23px rgba(37, 99, 235, .25);
+        }
+
+        .footer {
+            margin-top: 24px;
+            padding-top: 18px;
+            border-top: 1px solid #edf1f7;
+            color: #94a3b8;
+            font-size: 10px;
+        }
+
+        @media (max-width: 480px) {
+            .notification-card {
+                padding: 27px 21px;
+                border-radius: 21px;
+            }
+
+            h1 {
+                font-size: 23px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="notification-card">
+
+        <div class="top-label">PRESMA - Presensi Madrasah</div>
+
+        <div class="notification-icon {{ tipe }}">
+            {% if tipe == 'warning' %}
+            !
+            {% elif tipe == 'error' %}
+            ×
+            {% else %}
+            i
+            {% endif %}
+        </div>
+
+        <h1>{{ judul }}</h1>
+
+        <p class="subtitle">
+            {{ deskripsi }}
+        </p>
+
+        <div class="status-badge {{ tipe }}-badge">
+            {{ label }}
+        </div>
+
+        <div class="message-box">
+            {{ pesan }}
+        </div>
+
+        <a href="{{ url_for('dashboard_siswa') }}" class="btn-dashboard">
+            Kembali →
+        </a>
+
+        <div class="footer">
+            Sistem Informasi PRESMA
+        </div>
+
+    </div>
+</body>
+
+</html>

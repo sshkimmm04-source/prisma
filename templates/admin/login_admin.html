@@ -1,0 +1,90 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Admin E-Absensi</title>
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: Arial, sans-serif;
+            background: #eef2f7;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 400px;
+            padding: 32px;
+            background: white;
+            border-radius: 14px;
+            box-shadow: 0 5px 25px rgba(0,0,0,.08);
+        }
+
+        h2 {
+            text-align: center;
+            color: #183b66;
+            margin-bottom: 8px;
+        }
+
+        p {
+            text-align: center;
+            color: #777;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-top: 7px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 24px;
+            border: none;
+            border-radius: 7px;
+            background: #183b66;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #24558c;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Login Admin</h2>
+        <p>Silakan masuk ke sistem E-Absensi</p>
+
+        <form method="POST">
+            <label>Username</label>
+            <input type="text" name="username"
+                   placeholder="Masukkan username" required>
+
+            <label>Password</label>
+            <input type="password" name="password"
+                   placeholder="Masukkan password" required>
+
+            <button type="submit">Masuk</button>
+        </form>
+    </div>
+</body>
+</html>

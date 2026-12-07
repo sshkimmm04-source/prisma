@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Guru | E-Absensi</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: #f4f7fb;
+            color: #19352b;
+        }
+
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: #075c3b;
+            color: white;
+            padding: 27px 18px;
+            display: flex;
+            flex-direction: column;
+            z-index: 1000;
+            transition: 0.3s;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 10px 30px;
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            font-size: 22px;
+        }
+
+        .brand-name {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 17px;
+            font-weight: 800;
+        }
+
+        .brand-sub {
+            font-size: 10px;
+            opacity: 0.7;
+            margin-top: 3px;
+        }
+
+        .menu-title {
+            color: #a8d5bd;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            padding: 0 12px;
+            margin: 8px 0 13px;
+        }
+
+        .menu {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .menu a {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 13px 14px;
+            color: #d5e9dd;
+            text-decoration: none;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+
+        .menu a:hover,
+        .menu a.active {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+        }
+
+        .menu-icon {
+            font-size: 18px;
+            width: 23px;
+            text-align: center;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+        }
+
+        .logout {
+            display: block;
+            text-decoration: none;
+            color: #ffe1df;
+            padding: 13px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+        }
+
+        .logout:hover {
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .main {
+            margin-left: 250px;
+            padding: 28px 32px;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .page-title h1 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 23px;
+            font-weight: 800;
+        }
+
+        .page-title p {
+            color: #819087;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            background: white;
+            padding: 9px 15px;
+            border-radius: 13px;
+            box-shadow: 0 4px 15px rgba(20, 70, 45, 0.05);
+        }
+
+        .avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: #e0f3e8;
+            color: #08794d;
+            display: grid;
+            place-items: center;
+            font-size: 17px;
+            object-fit: cover;
+        }
+
+        .profile-name {
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .profile-role {
+            display: inline-block;
+            max-width: 240px;
+            margin-top: 4px;
+            padding: 3px 8px;
+            border-radius: 999px;
+            color: #08794d;
+            background: #e9f7ef;
+            font-size: 10px;
+            line-height: 1.4;
+            overflow-wrap: anywhere;
+        }
+
+        .welcome-card {
+            background: linear-gradient(110deg, #08794d, #12a36a);
+            border-radius: 17px;
+            padding: 24px 28px;
+            color: white;
+            margin-bottom: 25px;
+        }
+
+        .welcome-card h2 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 21px;
+            margin-bottom: 7px;
+        }
+
+        .welcome-card p {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.85);
+            line-height: 1.7;
+        }
+
+        .holiday-notice {
+            margin: -8px 0 22px;
+            padding: 15px 18px;
+            border: 1px solid #f1d48a;
+            border-radius: 12px;
+            background: #fff8df;
+            color: #74520a;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .section-heading {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 16px;
+            font-weight: 800;
+            margin-bottom: 14px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 14px;
+            padding: 18px;
+            box-shadow: 0 4px 15px rgba(20, 70, 45, 0.04);
+            border: 1px solid #edf2ee;
+        }
+
+        .stat-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+
+        .stat-icon {
+            width: 39px;
+            height: 39px;
+            display: grid;
+            place-items: center;
+            border-radius: 11px;
+            background: #e9f7ef;
+            font-size: 19px;
+        }
+
+        .stat-card p {
+            color: #819087;
+            font-size: 11px;
+            margin-bottom: 7px;
+        }
+
+        .stat-card h3 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 25px;
+            font-weight: 800;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 18px;
+            margin-bottom: 22px;
+        }
+
+        .content-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid #edf2ee;
+            box-shadow: 0 4px 15px rgba(20, 70, 45, 0.04);
+            min-width: 0;
+        }
+
+        .card-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .card-heading h2 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        .today-label {
+            font-size: 10px;
+            color: #08794d;
+            background: #e9f7ef;
+            padding: 6px 9px;
+            border-radius: 20px;
+        }
+
+        #map {
+            width: 100%;
+            height: 340px;
+            border-radius: 11px;
+            z-index: 1;
+            background: #edf3ef;
+        }
+
+        .map-note {
+            color: #819087;
+            font-size: 10px;
+            margin-top: 10px;
+            line-height: 1.5;
+        }
+
+        .map-mode-picker {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0 0 12px;
+        }
+
+        .map-mode-label {
+            color: #819087;
+            font-size: 11px;
+            font-weight: 600;
+            transition: color 0.2s;
+        }
+
+        .map-mode-label.active {
+            color: #08794d;
+        }
+
+        .map-switch {
+            position: relative;
+            display: inline-block;
+            width: 42px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+
+        .map-switch input {
+            width: 0;
+            height: 0;
+            opacity: 0;
+        }
+
+        .map-switch-slider {
+            position: absolute;
+            inset: 0;
+            cursor: pointer;
+            background: #c7d2cc;
+            border-radius: 999px;
+            transition: 0.2s;
+        }
+
+        .map-switch-slider::before {
+            position: absolute;
+            content: "";
+            width: 18px;
+            height: 18px;
+            left: 3px;
+            top: 3px;
+            background: white;
+            border-radius: 50%;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+            transition: 0.2s;
+        }
+
+        .map-switch input:checked + .map-switch-slider {
+            background: #08794d;
+        }
+
+        .map-switch input:checked + .map-switch-slider::before {
+            transform: translateX(18px);
+        }
+
+        .map-switch input:focus-visible + .map-switch-slider {
+            outline: 3px solid rgba(8, 121, 77, 0.25);
+            outline-offset: 2px;
+        }
+
+        .activity-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid #edf2ee;
+            box-shadow: 0 4px 15px rgba(20, 70, 45, 0.04);
+            overflow: hidden;
+        }
+
+        .lesson-attendance-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .lesson-attendance-item {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            align-items: center;
+            gap: 12px;
+            padding: 11px;
+            border: 1px solid #edf2ee;
+            border-radius: 12px;
+            background: #fff;
+        }
+
+        .lesson-student-profile {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            min-width: 0;
+        }
+
+        .lesson-student-photo {
+            width: 42px;
+            height: 42px;
+            flex: 0 0 42px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #e9f7ef;
+        }
+
+        .lesson-student-placeholder {
+            display: grid;
+            place-items: center;
+            color: #08794d;
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        .lesson-student-details {
+            min-width: 0;
+        }
+
+        .lesson-student-name {
+            overflow: hidden;
+            color: #19352b;
+            font-size: 12px;
+            font-weight: 700;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .lesson-student-subject {
+            display: block;
+            margin-top: 3px;
+            color: #819087;
+            font-size: 10px;
+            line-height: 1.5;
+        }
+
+        .lesson-attendance-time {
+            display: block;
+            margin-top: 3px;
+            color: #819087;
+            font-size: 10px;
+        }
+
+        .lesson-attendance-result {
+            justify-self: end;
+            text-align: right;
+        }
+
+        .lesson-status-pill {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .lesson-status-present {
+            color: #08794d;
+            background: #e3f6eb;
+        }
+
+        .lesson-status-pending {
+            color: #9a650b;
+            background: #fff4d9;
+        }
+
+        .lesson-status-other {
+            color: #64748b;
+            background: #edf2f7;
+        }
+
+        .lesson-status-absent {
+            color: #b42318;
+            background: #feeceb;
+        }
+
+        .lesson-empty {
+            padding: 28px 16px;
+            border: 1px dashed #dbe5de;
+            border-radius: 12px;
+            color: #819087;
+            font-size: 12px;
+            line-height: 1.6;
+            text-align: center;
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th {
+            text-align: left;
+            padding: 12px 10px;
+            color: #819087;
+            font-size: 10px;
+            font-weight: 700;
+            background: #f7faf8;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 13px 10px;
+            border-bottom: 1px solid #edf2ee;
+            font-size: 11px;
+            color: #40574b;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .status-hadir {
+            color: #08794d;
+            background: #e3f6eb;
+        }
+
+        .status-terlambat {
+            color: #b7791f;
+            background: #fff4d9;
+        }
+
+        .status-lain {
+            color: #64748b;
+            background: #edf2f7;
+        }
+
+        .empty-row {
+            text-align: center;
+            color: #819087;
+            padding: 25px;
+        }
+
+        .mobile-menu {
+            display: none;
+            border: none;
+            background: white;
+            border-radius: 9px;
+            padding: 9px 12px;
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        @media (max-width: 1100px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.show {
+                transform: translateX(0);
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 22px;
+            }
+
+            .mobile-menu {
+                display: block;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .main {
+                padding: 17px 13px;
+            }
+
+            .topbar {
+                flex-wrap: wrap;
+            }
+
+            .page-title h1 {
+                font-size: 19px;
+            }
+
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+            }
+
+            .stat-card {
+                padding: 14px;
+            }
+
+            .stat-card h3 {
+                font-size: 22px;
+            }
+
+            .welcome-card {
+                padding: 20px;
+            }
+
+            .welcome-card h2 {
+                font-size: 18px;
+            }
+
+            .content-card,
+            .activity-card {
+                padding: 15px;
+            }
+
+            #map {
+                height: 300px;
+            }
+
+            .profile {
+                padding: 7px 10px;
+            }
+
+            .lesson-attendance-item {
+                grid-template-columns: minmax(0, 1fr) auto;
+                gap: 9px;
+            }
+
+            .lesson-attendance-result {
+                grid-column: 2;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <aside class="sidebar" id="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">📚</div>
+            <div>
+                <div class="brand-name">G-PRISMA</div>
+                <div class="brand-sub">Portal Guru</div>
+            </div>
+        </div>
+
+        <div class="menu-title">MENU UTAMA</div>
+
+        <nav class="menu">
+            <a href="/guru/dashboard" class="active">
+                <span class="menu-icon">⌂</span> Dashboard
+            </a>
+
+            <a href="{{ url_for('guru_konfirmasi_kehadiran') }}">
+                📋 Konfirmasi Kehadiran
+            </a>
+
+            <a href="{{ url_for('guru_jadwal_mengajar') }}">
+                📅 Jadwal Mengajar
+            </a>
+
+            {% if kelas_wali %}
+            <a href="/guru/siswa">
+                <span class="menu-icon">👥</span> Data Siswa
+            </a>
+
+            <a href="/guru/absensi">
+                <span class="menu-icon">📋</span> Rekap Absensi
+            </a>
+
+            <a href="{{ url_for('rekap_keterangan_guru') }}">
+                <span class="menu-icon">📝</span> Rekap Sakit & Izin
+            </a>
+            {% endif %}
+
+            <a href="{{ url_for('guru_pengaturan_profil') }}">
+                <span class="menu-icon">⚙️</span> Pengaturan Profil
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a href="/logout_guru" class="logout">
+                ↪ Keluar dari Akun
+            </a>
+        </div>
+
+    </aside>
+
+
+    <main class="main">
+
+        <header class="topbar">
+
+            <div style="display:flex; align-items:center; gap:12px;">
+                <button class="mobile-menu" onclick="toggleSidebar()">☰</button>
+
+                <div class="page-title">
+                    <h1>Dashboard Guru</h1>
+                    <p>
+                        {% if kelas_wali %}
+                        Pantau absensi wali kelas dan mata pelajaran secara terpisah
+                        {% else %}
+                        Pantau jadwal mengajar dan absensi mata pelajaran
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+
+            <div class="profile">
+                {% if foto_profil %}
+                {% set foto_path = foto_profil.replace('\\', '/') %}
+                {% if foto_path.startswith('static/') %}
+                {% set foto_path = foto_path[7:] %}
+                {% elif not foto_path.startswith('uploads/') %}
+                {% set foto_path = 'uploads/' ~ foto_path %}
+                {% endif %}
+                <img class="avatar" src="{{ url_for('static', filename=foto_path) }}"
+                    alt="Foto {{ nama_guru }}">
+                {% else %}
+                <div class="avatar">👨‍🏫</div>
+                {% endif %}
+                <div>
+                    <div class="profile-name">{{ nama_guru }}</div>
+                    {% if kelas_wali %}
+                    <div class="profile-role">Wali Kelas · {{ kelas_wali }}</div>
+                    {% endif %}
+                </div>
+            </div>
+
+        </header>
+
+
+        <section class="welcome-card">
+            <h2>Selamat Datang, {{ nama_guru }}! 👋</h2>
+            <p>
+                {% if kelas_wali %}
+                Pantau absensi siswa sebagai wali kelas dan absensi dari
+                mata pelajaran yang Anda ajarkan. Keduanya ditampilkan terpisah.
+                {% else %}
+                Pantau jadwal mengajar dan absensi dari mata pelajaran yang Anda ajarkan.
+                {% endif %}
+            </p>
+        </section>
+
+        {% if kelas_wali and hari_libur %}
+        <section class="holiday-notice" role="status">
+            <strong>Sekolah sedang libur.</strong>
+            {% for libur in hari_libur %}
+            <span>{{ libur.nama_libur }}{% if libur.keterangan %} — {{ libur.keterangan }}{% endif %}</span>{% if not loop.last %}; {% endif %}
+            {% endfor %}
+            Ringkasan siswa belum absen tidak dihitung pada tanggal ini.
+        </section>
+        {% endif %}
+
+        {% if kelas_wali %}
+        <h2 class="section-heading">Absensi Siswa Wali Kelas</h2>
+
+        <section class="stats">
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon">👥</div>
+                </div>
+                <p>Total Siswa</p>
+                <h3>{{ total_siswa }}</h3>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon">✅</div>
+                </div>
+                <p>Hadir</p>
+                <h3>{{ total_hadir }}</h3>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon">⏰</div>
+                </div>
+                <p>Terlambat</p>
+                <h3>{{ total_terlambat }}</h3>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon">❌</div>
+                </div>
+                <p>{{ 'Hari Libur' if hari_libur else 'Belum Absen' }}</p>
+                <h3>{{ '—' if hari_libur else belum_absen }}</h3>
+            </div>
+
+        </section>
+        {% endif %}
+
+
+        <section class="dashboard-grid">
+
+            <!-- PETA LOKASI ABSENSI -->
+            <div class="content-card">
+
+                <div class="card-heading">
+                    <h2 id="map-title">
+                        {% if kelas_wali %}📍 Lokasi Absensi Wali Kelas{% else %}📍 Lokasi Absensi Guru Mapel{% endif %}
+                    </h2>
+                    <span class="today-label">Hari Ini</span>
+                </div>
+
+                {% if kelas_wali %}
+                <div class="map-mode-picker">
+                    <span class="map-mode-label active" id="label-map-wali">
+                        Wali Kelas
+                    </span>
+                    <label class="map-switch">
+                        <input
+                            type="checkbox"
+                            id="toggle-map-mapel"
+                            role="switch"
+                            aria-label="Tampilkan lokasi siswa guru mata pelajaran">
+                        <span class="map-switch-slider"></span>
+                    </label>
+                    <span class="map-mode-label" id="label-map-mapel">
+                        Guru Mapel
+                    </span>
+                </div>
+                {% endif %}
+
+                <div id="map"></div>
+
+                <p class="map-note" id="map-note">
+                    {% if kelas_wali %}
+                    Peta menampilkan lokasi GPS siswa wali kelas saat melakukan absensi.
+                    {% else %}
+                    Peta menampilkan lokasi siswa yang absen pada mata pelajaran yang Anda ajar.
+                    {% endif %}
+                </p>
+
+            </div>
+
+
+            <!-- DAFTAR SISWA PELAJARAN AKTIF -->
+            <div class="content-card">
+
+                <div class="card-heading">
+                    <h2>📋 Siswa Pelajaran Aktif</h2>
+                    <span class="today-label">Saat Ini</span>
+                </div>
+
+                {% if siswa_sesi_aktif %}
+                <div class="lesson-attendance-list">
+                    {% for siswa in siswa_sesi_aktif %}
+                    <article class="lesson-attendance-item">
+                        <div class="lesson-student-profile">
+                            {% if siswa.foto_wajah %}
+                            {% set foto_path = siswa.foto_wajah.replace('\\', '/') %}
+                            {% if foto_path.startswith('static/') %}
+                            {% set foto_path = foto_path[7:] %}
+                            {% elif not foto_path.startswith('uploads/') %}
+                            {% set foto_path = 'uploads/' ~ foto_path %}
+                            {% endif %}
+                            <img
+                                class="lesson-student-photo"
+                                src="{{ url_for('static', filename=foto_path) }}"
+                                alt="Foto {{ siswa.Nama_Lengkap }}">
+                            {% else %}
+                            <div
+                                class="lesson-student-photo lesson-student-placeholder"
+                                aria-label="Foto siswa belum tersedia">
+                                {{ (siswa.Nama_Lengkap or '?')[:1]|upper }}
+                            </div>
+                            {% endif %}
+                            <div class="lesson-student-details">
+                                <strong class="lesson-student-name">
+                                    {{ siswa.Nama_Lengkap }}
+                                </strong>
+                                <small class="lesson-student-subject">
+                                    {{ siswa.nama_mapel }} · {{ siswa.nama_kelas }}
+                                </small>
+                            </div>
+                        </div>
+
+                        <div class="lesson-attendance-result">
+                            {% if siswa.status_absensi == 'Hadir' %}
+                            <span class="lesson-status-pill lesson-status-present">
+                                Hadir
+                            </span>
+                            {% elif siswa.status_absensi in ('Izin', 'Sakit') %}
+                            <span class="lesson-status-pill lesson-status-other">
+                                {{ siswa.status_absensi }}
+                            </span>
+                            {% elif siswa.status_absensi %}
+                            <span class="lesson-status-pill lesson-status-absent">
+                                {{ siswa.status_absensi }}
+                            </span>
+                            {% else %}
+                            <span class="lesson-status-pill lesson-status-pending">
+                                Belum Absen
+                            </span>
+                            {% endif %}
+                            <small class="lesson-attendance-time">
+                                Jam absen: {{ siswa.waktu_absen or '—' }}
+                            </small>
+                        </div>
+                    </article>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="lesson-empty">
+                    Belum ada sesi pelajaran aktif yang sedang berlangsung.
+                </div>
+                {% endif %}
+
+            </div>
+
+        </section>
+
+
+        {% if kelas_wali %}
+        <!-- TABEL AKTIVITAS ABSENSI -->
+        <section class="activity-card">
+
+            <div class="card-heading">
+                <h2>📋 Aktivitas Absensi Wali Kelas</h2>
+                <span class="today-label">Hari Ini</span>
+            </div>
+
+            <div class="table-wrapper">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nama Siswa</th>
+                            <th>NISN</th>
+                            <th>Kelas</th>
+                            <th>Waktu</th>
+                            <th>Status</th>
+                            <th>Lokasi GPS</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for data in aktivitas_absensi %}
+                        <tr>
+                            <td>{{ data.Nama_Lengkap }}</td>
+                            <td>{{ data.NISN }}</td>
+                            <td>{{ data.nama_kelas or '-' }}</td>
+                            <td>{{ data.waktu }}</td>
+
+                            <td>
+                                {% if data.status|lower == 'hadir' %}
+                                <span class="status status-hadir">Hadir</span>
+                                {% elif data.status|lower == 'terlambat' %}
+                                <span class="status status-terlambat">Terlambat</span>
+                                {% else %}
+                                <span class="status status-lain">{{ data.status }}</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if data.latitude is not none and data.longitude is not none %}
+                                {{ data.latitude }}, {{ data.longitude }}
+                                {% else %}
+                                -
+                                {% endif %}
+                            </td>
+                        </tr>
+
+                        {% else %}
+                        <tr>
+                            <td colspan="6" class="empty-row">
+                                Belum ada aktivitas absensi hari ini.
+                            </td>
+                        </tr>
+                        {% endfor %}
+
+                    </tbody>
+                </table>
+
+            </div>
+
+        </section>
+        {% endif %}
+
+    </main>
+
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script>
+        function toggleSidebar() {
+            document.getElementById("sidebar").classList.toggle("show");
+        }
+
+        // Data dari Flask
+        const lokasiWaliKelas = {{ lokasi_siswa | tojson }};
+        const lokasiGuruMapel = {{ lokasi_mapel_siswa | tojson }};
+        const memilikiKelasWali =
+            {{ (kelas_wali is not none and kelas_wali != '') | tojson }};
+
+        function aman(nilai) {
+            return String(nilai ?? '-').replace(/[&<>"']/g, function (huruf) {
+                return {
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    '"': '&quot;',
+                    "'": '&#39;'
+                }[huruf];
+            });
+        }
+
+        // Membuat peta
+        if (typeof L === 'undefined') {
+            const peta = document.getElementById('map');
+            peta.innerHTML =
+                '<div style="padding:20px;text-align:center;color:#7a877f;">Peta tidak dapat dimuat. Periksa koneksi internet.</div>';
+        } else {
+            const map = L.map('map').setView(
+                [-1.6167867, 103.5804982],
+                15
+            );
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; OpenStreetMap contributors',
+                maxZoom: 19
+            }).addTo(map);
+
+            const toggleMapMapel = document.getElementById('toggle-map-mapel');
+            const labelMapWali = document.getElementById('label-map-wali');
+            const labelMapMapel = document.getElementById('label-map-mapel');
+            const judulPeta = document.getElementById('map-title');
+            const catatanPeta = document.getElementById('map-note');
+            const markerLayer = L.layerGroup().addTo(map);
+            const titikAwal = [-1.6167867, 103.5804982];
+
+            function tampilkanLokasi(modeMapel) {
+                const daftarLokasi = modeMapel
+                    ? lokasiGuruMapel
+                    : lokasiWaliKelas;
+                const semuaTitik = [];
+
+                markerLayer.clearLayers();
+                if (labelMapWali && labelMapMapel) {
+                    labelMapWali.classList.toggle('active', !modeMapel);
+                    labelMapMapel.classList.toggle('active', modeMapel);
+                }
+                judulPeta.textContent = modeMapel
+                    ? '📍 Lokasi Absensi Guru Mapel'
+                    : '📍 Lokasi Absensi Wali Kelas';
+
+                (Array.isArray(daftarLokasi) ? daftarLokasi : [])
+                    .forEach(function (siswa) {
+
+                    const lat = Number(siswa.latitude);
+                    const lon = Number(siswa.longitude);
+
+                    if (
+                        !Number.isFinite(lat) ||
+                        !Number.isFinite(lon) ||
+                        lat < -90 || lat > 90 ||
+                        lon < -180 || lon > 180
+                    ) {
+                        return;
+                    }
+
+                    const titik = [lat, lon];
+                    semuaTitik.push(titik);
+
+                    const waktu = new Date(
+                        String(siswa.waktu || '-').replace(' ', 'T')
+                    ).toLocaleString('id-ID');
+                    const detailMapel = modeMapel
+                        ? `Mata Pelajaran: ${aman(siswa.nama_mapel || '-')}<br>`
+                        : '';
+
+                    const popup = `
+                        <div style="min-width:180px;">
+                            <strong>${aman(siswa.Nama_Lengkap)}</strong><br>
+                            NISN: ${aman(siswa.NISN)}<br>
+                            Kelas: ${aman(siswa.nama_kelas || '-')}<br>
+                            ${detailMapel}
+                            Waktu: ${aman(waktu)}<br>
+                            Status: ${aman(siswa.status)}<br>
+                            Akurasi GPS: ${aman(siswa.akurasi_gps ?? '-')} meter
+                        </div>
+                    `;
+
+                    L.marker(titik)
+                        .addTo(markerLayer)
+                        .bindPopup(popup);
+                });
+
+                if (semuaTitik.length > 0) {
+                    map.fitBounds(semuaTitik, {
+                        padding: [30, 30],
+                        maxZoom: 17
+                    });
+                    catatanPeta.textContent = modeMapel
+                        ? 'Lokasi siswa yang absen pada mata pelajaran yang Anda ajar.'
+                        : 'Lokasi GPS siswa wali kelas saat melakukan absensi.';
+                } else {
+                    map.setView(titikAwal, 15);
+                    catatanPeta.textContent = modeMapel
+                        ? 'Belum ada lokasi absensi mata pelajaran yang tersimpan hari ini.'
+                        : 'Belum ada lokasi absensi siswa wali kelas hari ini.';
+                }
+
+                map.invalidateSize();
+            }
+
+            if (toggleMapMapel) {
+                toggleMapMapel.addEventListener('change', function () {
+                    tampilkanLokasi(toggleMapMapel.checked);
+                });
+            }
+
+            tampilkanLokasi(!memilikiKelasWali);
+
+            setTimeout(function () {
+                map.invalidateSize();
+            }, 300);
+        }
+    </script>
+
+</body>
+
+</html>

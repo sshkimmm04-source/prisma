@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verifikasi Absensi Siswa | E-Absensi</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        body {
+            background: #f3f6fc;
+            color: #1e293b;
+            padding: 35px 20px;
+        }
+
+        .container {
+            max-width: 950px;
+            margin: auto;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            margin-bottom: 18px;
+            padding: 8px 12px;
+            border: 1px solid #dce8fb;
+            border-radius: 10px;
+            color: #2459d6;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            background: white;
+        }
+
+        .back-link:hover {
+            background: #f0f6ff;
+            border-color: #bfdbfe;
+        }
+
+        /* KARTU DASHBOARD */
+        .card {
+            background: #ffffff;
+            padding: 28px;
+            border-radius: 21px;
+            margin-bottom: 24px;
+            border: 1px solid #e9eef7;
+            box-shadow: 0 7px 25px rgba(15, 23, 42, 0.045);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.07);
+        }
+
+        .card h3 {
+            color: #172554;
+            font-size: 19px;
+            font-weight: 700;
+            margin-bottom: 23px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .card h3::before {
+            content: "";
+            width: 5px;
+            height: 25px;
+            background: linear-gradient(180deg, #3b82f6, #1d4ed8);
+            border-radius: 10px;
+            display: inline-block;
+        }
+
+        /* AREA KAMERA */
+        .camera-container {
+            width: 100%;
+            max-width: 560px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .camera-status-overlays {
+            position: absolute;
+            bottom: 12px;
+            right: 12px;
+            left: 12px;
+            z-index: 2;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        .overlay-card {
+            display: flex;
+            min-width: 0;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 10px;
+            border: 1px solid rgba(219, 234, 254, 0.95);
+            border-radius: 13px;
+            background: rgba(255, 255, 255, 0.94);
+            box-shadow: 0 5px 16px rgba(15, 23, 42, 0.18);
+            backdrop-filter: blur(8px);
+        }
+
+        .overlay-dot {
+            width: 8px;
+            height: 8px;
+            flex: 0 0 8px;
+            border-radius: 50%;
+            background: #3476f6;
+        }
+
+        .overlay-copy,
+        .gps-main {
+            min-width: 0;
+        }
+
+        .overlay-label {
+            display: block;
+            margin-bottom: 3px;
+            color: #2459d6;
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: 0.4px;
+        }
+
+        .gps-overlay {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 7px;
+        }
+
+        .gps-main {
+            flex: 1;
+        }
+
+        #status-lokasi,
+        #status-wajah {
+            display: block;
+            min-width: 0;
+            color: #334155;
+            font-size: 10px;
+            font-weight: 650;
+            line-height: 1.3;
+            overflow-wrap: anywhere;
+        }
+
+        .gps-distance {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 2px;
+            padding-left: 8px;
+            border-left: 1px solid #dce8fb;
+            color: #71829c;
+            font-size: 9px;
+            white-space: nowrap;
+        }
+
+        #jarak-lokasi {
+            color: #1e3a66;
+            font-size: 12px;
+            font-weight: 750;
+        }
+
+        .camera-info {
+            max-width: 560px;
+            margin: 12px auto 28px;
+            text-align: center;
+        }
+
+        .form-jenis-absensi {
+            max-width: 560px;
+            margin: 22px auto 0;
+        }
+
+        .form-jenis-absensi .tombol-absensi {
+            grid-template-columns: 1fr;
+        }
+
+        #video-kamera {
+            width: 100%;
+            display: block;
+            border-radius: 16px;
+        }
+
+        /* STATUS WAJAH */
+        #status-wajah {
+            margin: 0;
+            padding: 0;
+            border: 0 !important;
+            border-radius: 0;
+            background: transparent !important;
+            text-align: left;
+            transition: color 0.3s ease;
+        }
+
+        #status-wajah.status-menunggu {
+            color: #475569;
+        }
+
+        #status-wajah.status-berhasil {
+            color: #15803d;
+        }
+
+        #status-wajah.status-gagal {
+            color: #b91c1c;
+        }
+
+        #status-wajah.status-info {
+            color: #1d4ed8;
+        }
+
+        /* JADWAL PELAJARAN */
+        .jadwal-item {
+            background: #f8faff;
+            border: 1px solid #dce8fb;
+            border-radius: 14px;
+            padding: 18px;
+            margin-bottom: 13px;
+        }
+
+        .jadwal-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .jadwal-item h4 {
+            color: #1e40af;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        .jadwal-item p {
+            color: #475569;
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        .jadwal-kosong {
+            color: #64748b;
+            background: #f8fafc;
+            border: 1px dashed #cbd5e1;
+            border-radius: 12px;
+            padding: 18px;
+            text-align: center;
+            font-size: 13px;
+        }
+
+
+        /* TOMBOL ABSENSI */
+        .btn {
+            width: 100%;
+            padding: 18px;
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(120deg, #2563eb, #1d4ed8);
+            color: white;
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 0.2px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 7px 18px rgba(37, 99, 235, 0.18);
+        }
+
+        .btn:hover:not(:disabled) {
+            background: linear-gradient(120deg, #1d4ed8, #1e3a8a);
+            transform: translateY(-3px);
+            box-shadow: 0 11px 23px rgba(37, 99, 235, 0.25);
+        }
+
+        .btn:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+
+        .btn:disabled {
+            background: #d5dce8;
+            color: #64748b;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .btn-pulang {
+            background: linear-gradient(120deg, #059669, #047857);
+            box-shadow: 0 7px 18px rgba(5, 150, 105, 0.18);
+        }
+
+        .btn-pulang:hover:not(:disabled) {
+            background: linear-gradient(120deg, #047857, #065f46);
+        }
+
+        .tombol-absensi {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        @media (max-width: 600px) {
+            .tombol-absensi {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* TEKS PETUNJUK */
+        .info {
+            font-size: 13px;
+            color: #718096;
+            margin-top: 17px;
+            line-height: 1.8;
+        }
+
+        /* ANIMASI */
+        .card,
+        .btn {
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* TAMPILAN HP */
+        @media (max-width: 600px) {
+            body {
+                padding: 16px 8px;
+            }
+
+            .card {
+                padding: 21px 17px;
+                border-radius: 17px;
+            }
+
+            .card h3 {
+                font-size: 17px;
+                margin-bottom: 19px;
+            }
+
+            #video-kamera {
+                border-radius: 12px;
+            }
+
+            .camera-status-overlays {
+                bottom: 8px;
+                left: 8px;
+                right: 8px;
+                gap: 6px;
+            }
+
+            .camera-info {
+                margin: 10px auto 20px;
+                padding: 0 4px;
+                font-size: 12px;
+                line-height: 1.5;
+            }
+
+            .overlay-card {
+                padding: 8px 9px;
+            }
+
+            .gps-distance {
+                padding-left: 6px;
+            }
+
+            #jarak-lokasi,
+            #status-lokasi,
+            #status-wajah {
+                font-size: 9px;
+            }
+
+            .btn {
+                padding: 16px;
+                font-size: 14px;
+            }
+
+            .info {
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <a href="{{ url_for('dashboard_siswa') }}" class="back-link">← Dashboard</a>
+
+        {% if hari_libur %}
+        <div class="card" role="alert">
+            <h3>Sekolah Sedang Libur</h3>
+            {% for libur in hari_libur %}
+            <p class="info">
+                <strong>{{ libur.nama_libur }}</strong> · {{ libur.jenis_libur }}
+                {% if libur.keterangan %} — {{ libur.keterangan }}{% endif %}
+            </p>
+            {% endfor %}
+            <p class="info">Verifikasi wajah, GPS, dan absensi dinonaktifkan untuk tanggal ini.</p>
+        </div>
+        {% endif %}
+
+        <div class="camera-container">
+            <video id="video-kamera" autoplay playsinline muted></video>
+            <div class="camera-status-overlays">
+                <div class="overlay-card face-overlay">
+                    <span class="overlay-dot" aria-hidden="true"></span>
+                    <div class="overlay-copy">
+                        <span class="overlay-label">Wajah</span>
+                        <div id="status-wajah" class="status-menunggu" aria-live="polite">
+                            Menyiapkan...
+                        </div>
+                    </div>
+                </div>
+
+                <div class="overlay-card gps-overlay" aria-live="polite">
+                    <span class="overlay-dot" aria-hidden="true"></span>
+                    <div class="gps-main">
+                        <span class="overlay-label">GPS</span>
+                        <span id="status-lokasi">Memeriksa...</span>
+                    </div>
+                    <div class="gps-distance">
+                        <span>Jarak</span>
+                        <strong id="jarak-lokasi">-</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% if jenis_absensi is none and id_jadwal is none %}
+        <div class="card">
+            <h3>Jadwal Pelajaran Hari Ini</h3>
+
+            <p class="info" style="margin-top: -12px; margin-bottom: 18px;">
+                Berikut jadwal pelajaran kelas kamu pada hari {{ hari_ini }}.
+            </p>
+
+            {% if jadwal_pelajaran %}
+            {% for jadwal in jadwal_pelajaran %}
+            <div class="jadwal-item">
+                <h4>{{ jadwal.nama_mapel }}</h4>
+
+                <p>
+                    <strong>Guru:</strong>
+                    {{ jadwal.nama_guru }}
+                    <br>
+
+                    <strong>Waktu:</strong>
+                    {{ jadwal.jam_mulai }} - {{ jadwal.jam_selesai }}
+                    <br>
+
+                    <strong>Kelas:</strong>
+                    {{ jadwal.nama_kelas }}
+                </p>
+            </div>
+            {% endfor %}
+            {% else %}
+            <div class="jadwal-kosong">
+                Belum ada jadwal pelajaran untuk hari ini.
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% if jenis_absensi is none and id_jadwal is none %}
+        <div class="card">
+            <h3>
+                {% if id_jadwal is not none %}
+                Verifikasi Absensi Pelajaran
+                {% elif jenis_absensi == 'Masuk' %}
+                Absensi Masuk
+                {% else %}
+                Verifikasi Absensi Siswa
+                {% endif %}
+            </h3>
+        {% endif %}
+
+            <form
+                class="{% if id_jadwal is not none or jenis_absensi in ('Masuk', 'Pulang') %}form-jenis-absensi{% endif %}"
+                action="{% if id_jadwal is not none %}{{ url_for('absen_pelajaran', id_jadwal=id_jadwal) }}{% else %}{{ url_for('absen') }}{% endif %}"
+                method="POST" id="form-absen">
+
+                <input type="hidden" name="status" value="Hadir">
+                <input type="hidden" name="latitude" id="latitude">
+                <input type="hidden" name="longitude" id="longitude">
+                <input type="hidden" name="akurasi_gps" id="akurasi_gps">
+
+                <div class="tombol-absensi">
+
+                    {% if hari_libur %}
+                    <button type="button" class="btn {% if jenis_absensi == 'Pulang' %}btn-pulang{% endif %}"
+                        {% if jenis_absensi == 'Pulang' %}id="btn-pulang"{% endif %} disabled>
+                        {% if jenis_absensi == 'Pulang' %}
+                        Absen Pulang - Sekolah libur
+                        {% else %}
+                        Absensi Tidak Tersedia — Sekolah Libur
+                        {% endif %}
+                    </button>
+                    {% elif id_jadwal is not none and not absensi_tersedia %}
+                    <button type="button" class="btn" id="btn-masuk" disabled>
+                        Absensi Belum Bisa Diakses
+                    </button>
+                    {% elif id_jadwal is not none %}
+                    <button type="submit" class="btn" id="btn-masuk" disabled>
+                        Absen Pelajaran
+                    </button>
+                    {% else %}
+                    {% if jenis_absensi in (none, 'Masuk') and absensi_masuk_aktif %}
+                    <button type="submit" name="jenis_absensi" value="Masuk" class="btn" id="btn-masuk" disabled>
+                        {% if absensi_masuk_tersedia %}
+                        Absen Masuk - Belum bisa diakses
+                        {% else %}
+                        Absen Masuk - Belum tersedia
+                        {% endif %}
+                    </button>
+                    {% endif %}
+
+                    {% if jenis_absensi in (none, 'Pulang') and absensi_pulang_aktif %}
+                    <button type="submit" name="jenis_absensi" value="Pulang" class="btn btn-pulang" id="btn-pulang"
+                        disabled>
+                        {% if absensi_pulang_tersedia %}
+                        Absen Pulang - Belum bisa diakses
+                        {% else %}
+                        Absen Pulang - Belum tersedia
+                        {% endif %}
+                    </button>
+                    {% endif %}
+                    {% endif %}
+
+                </div>
+
+            </form>
+
+        {% if jenis_absensi is none and id_jadwal is none %}
+            <p class="info">
+                {% if hari_libur %}
+                Absensi tidak dapat dilakukan pada hari libur.
+                {% elif id_jadwal is not none and not absensi_tersedia %}
+                Absensi hanya dapat dilakukan selama jam pelajaran yang ditetapkan.
+                Silakan kembali saat jadwal pelajaran berlangsung.
+                {% else %}
+                Tombol absensi hanya dapat digunakan jika wajah berhasil dikenali
+                dan lokasi kamu berada dalam radius 100 meter dari sekolah.
+                {% endif %}
+            </p>
+        </div>
+        {% endif %}
+
+        <p class="info camera-info">Hadapkan wajah ke kamera.</p>
+
+    </div>
+
+    <script>
+        // Elemen dashboard
+        const video = document.getElementById("video-kamera");
+        const statusWajah = document.getElementById("status-wajah");
+        const statusLokasi = document.getElementById("status-lokasi");
+        const jarakLokasi = document.getElementById("jarak-lokasi");
+        const tombolMasuk = document.getElementById("btn-masuk");
+        const tombolPulang = document.getElementById("btn-pulang");
+        const formAbsen = document.getElementById("form-absen");
+        const ABSENSI_TERSEDIA = {{ 'true' if absensi_tersedia else 'false' }};
+        const ABSENSI_PELAJARAN = {{ 'true' if id_jadwal is not none else 'false' }};
+        const ABSENSI_MASUK_TERSEDIA = {{ 'true' if absensi_masuk_tersedia else 'false' }};
+        const ABSENSI_PULANG_TERSEDIA = {{ 'true' if absensi_pulang_tersedia else 'false' }};
+        const HARI_LIBUR = {{ 'true' if hari_libur else 'false' }};
+        const URL_LOKASI_GURU = "{% if id_jadwal is not none %}{{ url_for('lokasi_guru_pelajaran', id_jadwal=id_jadwal) }}{% endif %}";
+
+        // Pengaturan GPS dari database
+        const LAT_SEKOLAH = Number(
+            "{{ pengaturan_gps.latitude_sekolah if pengaturan_gps else '' }}"
+        );
+
+        const LON_SEKOLAH = Number(
+            "{{ pengaturan_gps.longitude_sekolah if pengaturan_gps else '' }}"
+        );
+
+        const BATAS_JARAK_SEKOLAH = Number(
+            "{{ pengaturan_gps.radius_absensi if pengaturan_gps else '' }}"
+        );
+
+        const BATAS_JARAK_GURU = Number(
+            "{{ pengaturan_gps.radius_absensi_guru if pengaturan_gps else '' }}"
+        );
+
+        const GPS_AKTIF = Number(
+            "{{ pengaturan_gps.status_gps if pengaturan_gps else 0 }}"
+        );
+
+        // Variabel status
+        let wajahDikenali = false;
+        let lokasiValid = false;
+        let sedangMemeriksa = false;
+        let streamKamera = null;
+        let intervalPengenalan = null;
+        let intervalLokasi = null;
+
+        let koordinatLatitude = null;
+        let koordinatLongitude = null;
+        let akurasiGPS = null;
+
+        // Mengaktifkan tombol jika wajah dan lokasi valid
+        function perbaruiTombol() {
+            const verifikasiSiap =
+                wajahDikenali &&
+                lokasiValid;
+
+            if (tombolMasuk) {
+                const siapMasuk = verifikasiSiap && (
+                    ABSENSI_PELAJARAN
+                        ? ABSENSI_TERSEDIA
+                        : ABSENSI_MASUK_TERSEDIA
+                );
+                tombolMasuk.disabled = !siapMasuk;
+                if (!ABSENSI_PELAJARAN) {
+                    tombolMasuk.textContent = !ABSENSI_MASUK_TERSEDIA
+                        ? "Absen Masuk - Belum tersedia"
+                        : siapMasuk
+                            ? "Absen Masuk"
+                            : "Absen Masuk - Belum bisa diakses";
+                }
+            }
+
+            if (tombolPulang) {
+                const siapPulang =
+                    verifikasiSiap && ABSENSI_PULANG_TERSEDIA;
+                tombolPulang.disabled = !siapPulang;
+                tombolPulang.textContent = !ABSENSI_PULANG_TERSEDIA
+                    ? "Absen Pulang - Belum tersedia"
+                    : siapPulang
+                        ? "Absen Pulang"
+                        : "Absen Pulang - Belum bisa diakses";
+            }
+        }
+
+        // Menghapus koordinat yang tersimpan
+        function hapusKoordinat() {
+            koordinatLatitude = null;
+            koordinatLongitude = null;
+            akurasiGPS = null;
+
+            document.getElementById("latitude").value = "";
+            document.getElementById("longitude").value = "";
+            document.getElementById("akurasi_gps").value = "";
+        }
+
+        // Menampilkan status wajah
+        function tampilkanStatus(pesan, jenis, detail = "") {
+            statusWajah.textContent = pesan;
+            statusWajah.className = jenis;
+            statusWajah.title = detail;
+            if (detail) {
+                statusWajah.setAttribute("aria-label", detail);
+            } else {
+                statusWajah.removeAttribute("aria-label");
+            }
+        }
+
+        // Memeriksa radius absensi dan titik acuan lokasi
+        function pengaturanGPSValid() {
+            if (ABSENSI_PELAJARAN) {
+                return (
+                    Number.isFinite(BATAS_JARAK_GURU) &&
+                    BATAS_JARAK_GURU > 0
+                );
+            }
+
+            return (
+                GPS_AKTIF === 1 &&
+                Number.isFinite(LAT_SEKOLAH) &&
+                Number.isFinite(LON_SEKOLAH) &&
+                Number.isFinite(BATAS_JARAK_SEKOLAH) &&
+                BATAS_JARAK_SEKOLAH > 0 &&
+                LAT_SEKOLAH >= -90 &&
+                LAT_SEKOLAH <= 90 &&
+                LON_SEKOLAH >= -180 &&
+                LON_SEKOLAH <= 180
+            );
+        }
+
+        // Membuka kamera
+        async function mulaiKamera() {
+            if (
+                !navigator.mediaDevices ||
+                !navigator.mediaDevices.getUserMedia
+            ) {
+                tampilkanStatus(
+                    "Kamera tidak tersedia",
+                    "status-gagal"
+                );
+                return;
+            }
+
+            try {
+                streamKamera = await navigator.mediaDevices.getUserMedia({
+                    video: {
+                        facingMode: "user",
+                        width: { ideal: 640 },
+                        height: { ideal: 480 }
+                    },
+                    audio: false
+                });
+
+                video.srcObject = streamKamera;
+                await video.play();
+
+                tampilkanStatus(
+                    "Memindai...",
+                    "status-menunggu"
+                );
+
+                intervalPengenalan = setInterval(periksaWajah, 3000);
+
+            } catch (error) {
+                tampilkanStatus(
+                    "Akses kamera gagal",
+                    "status-gagal"
+                );
+
+                console.error("Kesalahan kamera:", error);
+            }
+        }
+
+        // Mengirim gambar kamera ke Flask
+        async function periksaWajah() {
+            if (sedangMemeriksa || video.readyState < 2) {
+                return;
+            }
+
+            sedangMemeriksa = true;
+
+            try {
+                const canvas = document.createElement("canvas");
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+
+                const context = canvas.getContext("2d");
+                context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+                const gambar = canvas.toDataURL("image/jpeg", 0.8);
+
+                const response = await fetch(
+                    "{{ url_for('verifikasi_wajah') }}",
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            gambar: gambar
+                        })
+                    }
+                );
+
+                const hasil = await response.json();
+
+                if (response.ok && hasil.berhasil) {
+                    wajahDikenali = true;
+
+                    tampilkanStatus(
+                        "Dikenali",
+                        "status-berhasil"
+                    );
+
+                } else {
+                    wajahDikenali = false;
+
+                    const detail = hasil.pesan || "Verifikasi wajah gagal.";
+                    const pesan = detail.toLowerCase();
+                    let pesanRingkas = "Verifikasi gagal";
+
+                    if (pesan.includes("tidak dikenali")) {
+                        pesanRingkas = "Tidak dikenali";
+                    } else if (pesan.includes("belum terdaftar")) {
+                        pesanRingkas = "Belum terdaftar";
+                    } else if (pesan.includes("sekolah sedang libur")) {
+                        pesanRingkas = "Sekolah libur";
+                    } else if (pesan.includes("silakan login")) {
+                        pesanRingkas = "Login ulang";
+                    } else if (pesan.includes("foto registrasi")) {
+                        pesanRingkas = "Foto registrasi";
+                    } else if (pesan.includes("gambar kamera")) {
+                        pesanRingkas = "Kamera tidak valid";
+                    } else if (pesan.includes("format gambar")) {
+                        pesanRingkas = "Format tidak valid";
+                    }
+
+                    tampilkanStatus(
+                        pesanRingkas,
+                        "status-gagal",
+                        detail
+                    );
+                }
+
+            } catch (error) {
+                wajahDikenali = false;
+
+                tampilkanStatus(
+                    "Server wajah gagal",
+                    "status-gagal"
+                );
+
+                console.error("Kesalahan verifikasi:", error);
+
+            } finally {
+                sedangMemeriksa = false;
+                perbaruiTombol();
+            }
+        }
+
+        // Menghitung jarak menggunakan rumus Haversine
+        function hitungJarak(lat1, lon1, lat2, lon2) {
+            const R = 6371000;
+
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+
+            const a =
+                Math.sin(dLat / 2) ** 2 +
+                Math.cos(lat1 * Math.PI / 180) *
+                Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLon / 2) ** 2;
+
+            const c = 2 * Math.atan2(
+                Math.sqrt(a),
+                Math.sqrt(1 - a)
+            );
+
+            return R * c;
+        }
+
+        // Memeriksa lokasi siswa
+        function periksaLokasi() {
+
+            // Periksa apakah GPS diaktifkan admin
+            if (!ABSENSI_PELAJARAN && GPS_AKTIF !== 1) {
+                lokasiValid = false;
+                hapusKoordinat();
+
+                statusLokasi.textContent =
+                    "GPS nonaktif.";
+
+                statusLokasi.style.color = "red";
+                jarakLokasi.textContent = "-";
+
+                perbaruiTombol();
+                return;
+            }
+
+            // Periksa pengaturan GPS sesuai jenis absensi
+            if (!pengaturanGPSValid()) {
+                lokasiValid = false;
+                hapusKoordinat();
+
+                statusLokasi.textContent =
+                    ABSENSI_PELAJARAN
+                        ? "Radius absensi belum valid."
+                        : "Lokasi sekolah belum valid.";
+
+                statusLokasi.style.color = "red";
+                jarakLokasi.textContent = "-";
+
+                perbaruiTombol();
+                return;
+            }
+
+            // Periksa dukungan GPS browser
+            if (!navigator.geolocation) {
+                lokasiValid = false;
+                hapusKoordinat();
+
+                statusLokasi.textContent =
+                    "GPS tidak didukung.";
+
+                statusLokasi.style.color = "red";
+                perbaruiTombol();
+                return;
+            }
+
+            statusLokasi.textContent = "Mencari lokasi...";
+            statusLokasi.style.color = "#1d4ed8";
+
+            navigator.geolocation.getCurrentPosition(
+                async function (posisi) {
+
+                    const lat = posisi.coords.latitude;
+                    const lon = posisi.coords.longitude;
+                    const akurasi = posisi.coords.accuracy;
+
+                    if (
+                        !Number.isFinite(lat) ||
+                        !Number.isFinite(lon) ||
+                        !Number.isFinite(akurasi) ||
+                        lat < -90 || lat > 90 ||
+                        lon < -180 || lon > 180
+                    ) {
+                        lokasiValid = false;
+                        hapusKoordinat();
+
+                        statusLokasi.textContent =
+                            "Koordinat tidak valid.";
+
+                        statusLokasi.style.color = "red";
+                        perbaruiTombol();
+                        return;
+                    }
+
+                    let latitudeTujuan = LAT_SEKOLAH;
+                    let longitudeTujuan = LON_SEKOLAH;
+
+                    if (ABSENSI_PELAJARAN) {
+                        try {
+                            const response = await fetch(
+                                URL_LOKASI_GURU,
+                                { cache: "no-store" }
+                            );
+                            const lokasiGuru = await response.json();
+
+                            if (!response.ok || !lokasiGuru.success) {
+                                lokasiValid = false;
+                                hapusKoordinat();
+                                statusLokasi.textContent =
+                                    lokasiGuru.message || "GPS guru tidak tersedia.";
+                                statusLokasi.style.color = "red";
+                                jarakLokasi.textContent = "-";
+                                perbaruiTombol();
+                                return;
+                            }
+
+                            latitudeTujuan = Number(lokasiGuru.latitude);
+                            longitudeTujuan = Number(lokasiGuru.longitude);
+                        } catch (error) {
+                            lokasiValid = false;
+                            hapusKoordinat();
+                            statusLokasi.textContent = "GPS guru tidak tersedia.";
+                            statusLokasi.style.color = "red";
+                            jarakLokasi.textContent = "-";
+                            perbaruiTombol();
+                            console.error("Kesalahan lokasi guru:", error);
+                            return;
+                        }
+                    }
+
+                    if (
+                        !Number.isFinite(latitudeTujuan) ||
+                        !Number.isFinite(longitudeTujuan) ||
+                        latitudeTujuan < -90 || latitudeTujuan > 90 ||
+                        longitudeTujuan < -180 || longitudeTujuan > 180
+                    ) {
+                        lokasiValid = false;
+                        hapusKoordinat();
+                        statusLokasi.textContent =
+                            ABSENSI_PELAJARAN
+                                ? "Koordinat guru tidak valid."
+                                : "Koordinat sekolah tidak valid.";
+                        statusLokasi.style.color = "red";
+                        jarakLokasi.textContent = "-";
+                        perbaruiTombol();
+                        return;
+                    }
+
+                    const jarak = hitungJarak(
+                        lat,
+                        lon,
+                        latitudeTujuan,
+                        longitudeTujuan
+                    );
+
+                    jarakLokasi.textContent =
+                        Math.round(jarak) + " m";
+
+                    const batasJarak = ABSENSI_PELAJARAN
+                        ? BATAS_JARAK_GURU
+                        : BATAS_JARAK_SEKOLAH;
+
+                    if (jarak <= batasJarak) {
+                        lokasiValid = true;
+
+                        koordinatLatitude = lat;
+                        koordinatLongitude = lon;
+                        akurasiGPS = akurasi;
+
+                        document.getElementById("latitude").value = lat;
+                        document.getElementById("longitude").value = lon;
+                        document.getElementById("akurasi_gps").value = akurasi;
+
+                        statusLokasi.textContent =
+                            ABSENSI_PELAJARAN
+                                ? "Di area guru."
+                                : "Di area sekolah.";
+
+                        statusLokasi.style.color = "green";
+
+                    } else {
+                        lokasiValid = false;
+                        hapusKoordinat();
+
+                        statusLokasi.textContent =
+                            ABSENSI_PELAJARAN
+                                ? "Di luar area guru."
+                                : "Di luar area sekolah.";
+
+                        statusLokasi.style.color = "red";
+                    }
+
+                    perbaruiTombol();
+                },
+
+                function (error) {
+                    lokasiValid = false;
+                    hapusKoordinat();
+
+                    if (error.code === 1) {
+                        statusLokasi.textContent =
+                            "Izin lokasi ditolak.";
+                    } else if (error.code === 2) {
+                        statusLokasi.textContent =
+                            "Lokasi tidak tersedia.";
+                    } else if (error.code === 3) {
+                        statusLokasi.textContent =
+                            "Waktu GPS habis.";
+                    } else {
+                        statusLokasi.textContent =
+                            "Gagal membaca GPS.";
+                    }
+
+                    statusLokasi.style.color = "red";
+                    jarakLokasi.textContent = "-";
+
+                    perbaruiTombol();
+                    console.error("Kesalahan GPS:", error);
+                },
+
+                {
+                    enableHighAccuracy: true,
+                    timeout: 15000,
+                    maximumAge: 0
+                }
+            );
+        }
+
+        // Memastikan data tersedia sebelum absensi dikirim
+        formAbsen.addEventListener("submit", function (event) {
+
+            if (!wajahDikenali || !lokasiValid) {
+                event.preventDefault();
+                alert("Verifikasi wajah dan lokasi belum berhasil.");
+                return;
+            }
+
+            if (
+                koordinatLatitude === null ||
+                koordinatLongitude === null ||
+                akurasiGPS === null
+            ) {
+                event.preventDefault();
+                alert("Koordinat GPS belum tersedia. Silakan tunggu GPS terbaca.");
+                return;
+            }
+
+            if (!pengaturanGPSValid()) {
+                event.preventDefault();
+                alert("Pengaturan GPS sekolah tidak valid.");
+                return;
+            }
+        });
+
+        // Menjalankan kamera dan GPS setelah halaman selesai dimuat
+        document.addEventListener("DOMContentLoaded", function () {
+            if (!ABSENSI_TERSEDIA) {
+                tampilkanStatus(
+                    HARI_LIBUR
+                        ? "Sekolah libur"
+                        : "Belum waktu absen",
+                    "status-gagal"
+                );
+                statusLokasi.textContent =
+                    HARI_LIBUR
+                        ? "Sekolah libur."
+                        : "Di luar jam absen.";
+                statusLokasi.style.color = "red";
+                return;
+            }
+
+            mulaiKamera();
+            periksaLokasi();
+
+            intervalLokasi = setInterval(periksaLokasi, 10000);
+        });
+
+        // Menghentikan kamera dan interval ketika meninggalkan halaman
+        window.addEventListener("pagehide", function () {
+
+            if (intervalPengenalan) {
+                clearInterval(intervalPengenalan);
+            }
+
+            if (intervalLokasi) {
+                clearInterval(intervalLokasi);
+            }
+
+            if (streamKamera) {
+                streamKamera.getTracks().forEach(track => track.stop());
+            }
+        });
+    </script>
+
+</body>
+
+</html>

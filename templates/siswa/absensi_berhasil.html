@@ -1,0 +1,291 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Absensi Berhasil</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background:
+                radial-gradient(circle at top left, #dbeafe, transparent 40%),
+                linear-gradient(135deg, #eff6ff, #f8fafc);
+        }
+
+        .success-card {
+            width: 100%;
+            max-width: 450px;
+            background: rgba(255,255,255,0.95);
+            border: 1px solid #e5edf8;
+            border-radius: 25px;
+            padding: 35px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(30,64,175,0.12);
+            animation: muncul 0.6s ease;
+        }
+
+        @keyframes muncul {
+            from {
+                opacity: 0;
+                transform: translateY(25px) scale(0.97);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .top-label {
+            color: #64748b;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            margin-bottom: 28px;
+        }
+
+        .success-icon {
+            width: 95px;
+            height: 95px;
+            margin: 0 auto 23px;
+            border-radius: 50%;
+            background: #dcfce7;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 7px solid #f0fdf4;
+            box-shadow: 0 0 0 2px #bbf7d0;
+            animation: pop 0.6s 0.2s both;
+        }
+
+        @keyframes pop {
+            0% { transform: scale(0); }
+            70% { transform: scale(1.15); }
+            100% { transform: scale(1); }
+        }
+
+        .success-icon svg {
+            width: 45px;
+            height: 45px;
+            stroke: #16a34a;
+            stroke-width: 3;
+            fill: none;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            stroke-dasharray: 50;
+            stroke-dashoffset: 50;
+            animation: centang 0.7s 0.7s ease forwards;
+        }
+
+        @keyframes centang {
+            to { stroke-dashoffset: 0; }
+        }
+
+        h1 {
+            color: #172554;
+            font-size: 27px;
+            margin-bottom: 10px;
+            font-weight: 800;
+        }
+
+        .subtitle {
+            color: #64748b;
+            font-size: 13px;
+            line-height: 1.7;
+            margin-bottom: 28px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            background: #dcfce7;
+            color: #15803d;
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            margin-bottom: 25px;
+        }
+
+        .attendance-info {
+            background: linear-gradient(135deg, #172554, #1e40af);
+            border-radius: 18px;
+            padding: 23px;
+            text-align: left;
+            color: white;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 25px rgba(30,64,175,0.15);
+        }
+
+        .student-name {
+            font-size: 17px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
+        .info-label {
+            color: #bfdbfe;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.3px;
+            margin-bottom: 7px;
+        }
+
+        .time {
+            font-size: 34px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .date {
+            color: #dbeafe;
+            font-size: 13px;
+        }
+
+        .separator {
+            height: 1px;
+            background: rgba(255,255,255,0.2);
+            margin: 20px 0;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+        }
+
+        .detail-row span {
+            color: #bfdbfe;
+        }
+
+        .detail-row strong {
+            color: #86efac;
+            text-transform: uppercase;
+        }
+
+        .message {
+            color: #64748b;
+            font-size: 12px;
+            line-height: 1.7;
+            margin-bottom: 23px;
+        }
+
+        .btn-dashboard {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            border-radius: 12px;
+            background: linear-gradient(120deg, #2563eb, #1d4ed8);
+            color: white;
+            font-size: 14px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: 0.3s;
+            box-shadow: 0 7px 17px rgba(37,99,235,0.18);
+        }
+
+        .btn-dashboard:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 23px rgba(37,99,235,0.25);
+        }
+
+        .footer {
+            margin-top: 24px;
+            padding-top: 18px;
+            border-top: 1px solid #edf1f7;
+            color: #94a3b8;
+            font-size: 10px;
+        }
+
+        @media (max-width: 480px) {
+            .success-card {
+                padding: 27px 21px;
+                border-radius: 21px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .time {
+                font-size: 29px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="success-card">
+
+        <div class="top-label">E-ABSENSI SISWA</div>
+
+        <div class="success-icon">
+            <svg viewBox="0 0 24 24">
+                <path d="M5 12.5L10 17L19 7"/>
+            </svg>
+        </div>
+
+        <h1>Absensi Berhasil!</h1>
+
+        <p class="subtitle">
+            Kehadiran kamu telah berhasil dicatat
+            dan tersimpan ke dalam sistem.
+        </p>
+
+        <div class="status-badge">✓ ABSENSI TERCATAT</div>
+
+        <div class="attendance-info">
+
+            <div class="info-label">NAMA SISWA</div>
+            <div class="student-name">{{ nama_siswa }}</div>
+
+            <div class="separator"></div>
+
+            <div class="info-label">WAKTU ABSENSI</div>
+            <div class="time">{{ jam_absen }}</div>
+            <div class="date">{{ tanggal_absen }}</div>
+
+            <div class="separator"></div>
+
+            <div class="detail-row">
+                <span>Status Kehadiran</span>
+                <strong>{{ status_kehadiran }}</strong>
+            </div>
+
+        </div>
+
+        <p class="message">
+            Terima kasih telah melakukan absensi.
+            Selamat mengikuti kegiatan pembelajaran!
+        </p>
+
+        <a href="{{ url_for('dashboard_siswa') }}" class="btn-dashboard">
+            Kembali ke Dashboard Siswa →
+        </a>
+
+        <div class="footer">
+            Sistem Informasi E-Absensi Siswa
+        </div>
+
+    </div>
+
+</body>
+</html>

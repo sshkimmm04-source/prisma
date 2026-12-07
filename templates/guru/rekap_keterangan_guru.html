@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rekap Sakit & Izin | E-Absensi</title>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+        rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: #f4f7fb;
+            color: #19352b;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 24px;
+        }
+
+        .subtitle {
+            color: #819087;
+            font-size: 13px;
+            margin-top: 7px;
+        }
+
+        .back {
+            background: #08794d;
+            color: white;
+            padding: 11px 17px;
+            border-radius: 9px;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .section-title {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 17px;
+            margin-bottom: 17px;
+        }
+
+        .daftar-pengajuan {
+            display: flex;
+            flex-direction: column;
+            gap: 17px;
+        }
+
+        .pengajuan-card {
+            background: white;
+            padding: 22px;
+            border-radius: 15px;
+            border: 1px solid #edf2ee;
+            box-shadow: 0 4px 15px rgba(20, 70, 45, 0.04);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #edf2ee;
+        }
+
+        .nama-siswa {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        .identitas {
+            color: #819087;
+            font-size: 12px;
+            margin-top: 6px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 7px 11px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .sakit {
+            background: #fff0e8;
+            color: #c05a20;
+        }
+
+        .izin {
+            background: #e9f2ff;
+            color: #2865ae;
+        }
+
+        .menunggu {
+            background: #fff4d9;
+            color: #a66b0b;
+        }
+
+        .disetujui {
+            background: #e3f6eb;
+            color: #08794d;
+        }
+
+        .ditolak {
+            background: #ffe8e8;
+            color: #c0392b;
+        }
+
+        .detail-pengajuan {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 17px;
+            padding: 18px 0;
+        }
+
+        .detail-item {
+            min-width: 0;
+        }
+
+        .detail-label {
+            display: block;
+            color: #819087;
+            font-size: 11px;
+            margin-bottom: 6px;
+        }
+
+        .detail-value {
+            font-size: 13px;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        .alasan {
+            background: #f7faf8;
+            padding: 13px;
+            border-radius: 9px;
+            margin-bottom: 17px;
+        }
+
+        .foto {
+            display: inline-block;
+            color: #08794d;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 700;
+            margin-top: 7px;
+        }
+
+        .foto:hover {
+            text-decoration: underline;
+        }
+
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding-top: 15px;
+            border-top: 1px solid #edf2ee;
+        }
+
+        .status-label {
+            color: #819087;
+            font-size: 11px;
+            margin-bottom: 6px;
+        }
+
+        .aksi {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-aksi {
+            border: none;
+            padding: 9px 14px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            color: white;
+        }
+
+        .btn-setujui {
+            background: #08794d;
+        }
+
+        .btn-tolak {
+            background: #d94343;
+        }
+
+        .btn-aksi:hover {
+            opacity: 0.85;
+        }
+
+        .sudah-diproses {
+            color: #819087;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .kosong {
+            background: white;
+            padding: 45px 20px;
+            border-radius: 15px;
+            text-align: center;
+            color: #819087;
+            font-size: 13px;
+            border: 1px solid #edf2ee;
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+
+            .header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            h1 {
+                font-size: 20px;
+            }
+
+            .pengajuan-card {
+                padding: 16px;
+            }
+
+            .detail-pengajuan {
+                grid-template-columns: 1fr;
+                gap: 14px;
+            }
+
+            .card-footer {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .aksi {
+                width: 100%;
+            }
+
+            .aksi form {
+                flex: 1;
+            }
+
+            .btn-aksi {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <div class="header">
+            <div>
+                <h1>Pengajuan Sakit & Izin</h1>
+                <p class="subtitle">
+                    Daftar pengajuan Sakit dan Izin siswa kelas binaan Anda.
+                </p>
+                <p class="subtitle">
+                    Guru: {{ nama_guru }}
+                </p>
+            </div>
+
+            <a href="{{ url_for('dashboard_guru') }}" class="back">
+                ← Kembali ke Dashboard
+            </a>
+        </div>
+
+        <h2 class="section-title">Daftar Pengajuan</h2>
+
+        <div class="daftar-pengajuan">
+
+            {% for data in daftar_keterangan %}
+
+            <div class="pengajuan-card">
+
+                <div class="card-header">
+                    <div>
+                        <div class="nama-siswa">
+                            {{ data.Nama_Lengkap }}
+                        </div>
+
+                        <div class="identitas">
+                            NISN: {{ data.nisn }} · Kelas: {{ data.nama_kelas }}
+                        </div>
+                    </div>
+
+                    {% if data.keterangan == 'Sakit' %}
+                    <span class="badge sakit">Sakit</span>
+                    {% else %}
+                    <span class="badge izin">Izin</span>
+                    {% endif %}
+                </div>
+
+                <div class="detail-pengajuan">
+
+                    <div class="detail-item">
+                        <span class="detail-label">Tanggal Pengajuan</span>
+                        <div class="detail-value">{{ data.tanggal }}</div>
+                    </div>
+
+                    <div class="detail-item">
+                        <span class="detail-label">Jenis Keterangan</span>
+                        <div class="detail-value">{{ data.keterangan }}</div>
+                    </div>
+
+                </div>
+
+                <div class="alasan">
+                    <span class="detail-label">Alasan / Keterangan</span>
+                    <div class="detail-value">
+                        {{ data.alasan or '-' }}
+                    </div>
+                </div>
+
+                <div class="detail-item" style="margin-bottom: 17px;">
+                    <span class="detail-label">Foto Bukti</span>
+
+                    {% if data.foto_bukti %}
+                    <a class="foto"
+                        href="{{ url_for('static', filename='uploads/keterangan_absensi/' ~ data.foto_bukti) }}"
+                        target="_blank">
+                        Lihat Foto Bukti ↗
+                    </a>
+                    {% else %}
+                    <div class="detail-value">Tidak ada foto bukti.</div>
+                    {% endif %}
+                </div>
+
+                <div class="card-footer">
+
+                    <div>
+                        <div class="status-label">Status Pengajuan</div>
+
+                        {% if data.status_pengajuan == 'Disetujui' %}
+                        <span class="badge disetujui">Disetujui</span>
+
+                        {% elif data.status_pengajuan == 'Ditolak' %}
+                        <span class="badge ditolak">Ditolak</span>
+
+                        {% else %}
+                        <span class="badge menunggu">Menunggu Persetujuan</span>
+                        {% endif %}
+                    </div>
+
+                    {% if data.status_pengajuan == 'Menunggu Persetujuan' %}
+
+                    <div class="aksi">
+
+                        <form method="POST"
+                            action="{{ url_for('ubah_status_keterangan', id=data.id, status='Disetujui') }}"
+                            onsubmit="return confirm('Apakah kamu yakin ingin menyetujui pengajuan ini?');">
+
+                            <button type="submit" class="btn-aksi btn-setujui">
+                                ✓ Setujui
+                            </button>
+                        </form>
+
+                        <form method="POST"
+                            action="{{ url_for('ubah_status_keterangan', id=data.id, status='Ditolak') }}"
+                            onsubmit="return confirm('Apakah kamu yakin ingin menolak pengajuan ini?');">
+
+                            <button type="submit" class="btn-aksi btn-tolak">
+                                ✕ Tolak
+                            </button>
+                        </form>
+
+                    </div>
+
+                    {% else %}
+
+                    <span class="sudah-diproses">
+                        Pengajuan sudah diproses
+                    </span>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+            {% else %}
+
+            <div class="kosong">
+                Belum ada pengajuan Sakit atau Izin dari siswa.
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>

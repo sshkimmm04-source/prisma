@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Konfirmasi Kehadiran Guru | G-PRISMA</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f3f6fb;
+            color: #24344d;
+            padding: 25px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 30px auto;
+        }
+
+        .card {
+            background: white;
+            padding: 28px;
+            border-radius: 14px;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, .06);
+            margin-bottom: 20px;
+        }
+
+        h2 {
+            color: #183b66;
+            margin-bottom: 10px;
+        }
+
+        .tanggal {
+            color: #718096;
+            margin-bottom: 24px;
+        }
+
+        .jadwal {
+            border: 1px solid #e2e8f0;
+            border-radius: 9px;
+            padding: 15px;
+            margin-top: 12px;
+        }
+
+        .jadwal strong {
+            color: #183b66;
+        }
+
+        .status {
+            display: flex;
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .status label {
+            flex: 1;
+            padding: 14px;
+            border: 1px solid #d7deea;
+            border-radius: 9px;
+            cursor: pointer;
+        }
+
+        .status input {
+            margin-right: 7px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 100px;
+            padding: 12px;
+            border: 1px solid #d7deea;
+            border-radius: 8px;
+            resize: vertical;
+            margin-top: 10px;
+        }
+
+        button {
+            background: #183b66;
+            color: white;
+            border: none;
+            padding: 13px 22px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 18px;
+        }
+
+        button:hover {
+            background: #24558d;
+        }
+
+        .info {
+            background: #eaf4ff;
+            color: #24558d;
+            padding: 15px;
+            border-radius: 9px;
+            margin-top: 20px;
+        }
+
+        .success {
+            background: #e8f8ee;
+            color: #187443;
+            padding: 15px;
+            border-radius: 9px;
+            margin-top: 18px;
+        }
+
+        .back {
+            display: inline-block;
+            color: #183b66;
+            text-decoration: none;
+            margin-bottom: 18px;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .status {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+
+        <a href="{{ url_for('dashboard_guru') }}" class="back">
+            ← Kembali ke Dashboard
+        </a>
+
+        <div class="card">
+            <h2>Konfirmasi Kehadiran Guru</h2>
+
+            <p class="tanggal">
+                {{ nama_guru }} |
+                {{ tanggal.strftime('%d-%m-%Y') }}
+            </p>
+
+            <h3>Jadwal Mengajar Hari Ini</h3>
+
+            {% if jadwal_guru %}
+            {% for jadwal in jadwal_guru %}
+            <div class="jadwal">
+                <strong>{{ jadwal.nama_mapel }}</strong>
+                <p>Kelas: {{ jadwal.nama_kelas }}</p>
+                <p>
+                    Jam:
+                    {{ jadwal.jam_mulai }} -
+                    {{ jadwal.jam_selesai }}
+                </p>
+            </div>
+            {% endfor %}
+            {% else %}
+            <div class="info">
+                Tidak ada jadwal mengajar untuk hari ini.
+            </div>
+            {% endif %}
+
+            {% if konfirmasi %}
+            <div class="success">
+                <strong>Konfirmasi sudah dikirim.</strong>
+                <p>Status: {{ konfirmasi.status_kehadiran }}</p>
+
+                {% if konfirmasi.keterangan %}
+                <p>Alasan: {{ konfirmasi.keterangan }}</p>
+                {% endif %}
+            </div>
+            {% else %}
+            <form method="POST">
+
+                <h3 style="margin-top: 25px;">
+                    Konfirmasi Kehadiran
+                </h3>
+
+                <div class="status">
+                    <label>
+                        <input type="radio" name="status_kehadiran" value="Hadir" required onchange="aturAlasan()">
+                        Hadir
+                    </label>
+
+                    <label>
+                        <input type="radio" name="status_kehadiran" value="Tidak Hadir" required
+                            onchange="aturAlasan()">
+                        Tidak Hadir
+                    </label>
+                </div>
+
+                <div id="bagian-alasan" style="display:none;">
+                    <label for="keterangan">
+                        Alasan Tidak Hadir
+                    </label>
+
+                    <textarea name="keterangan" id="keterangan" placeholder="Tuliskan alasan ketidakhadiran...">
+                    </textarea>
+                </div>
+
+                <button type="submit">
+                    Kirim Konfirmasi
+                </button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        function aturAlasan() {
+            const pilihan = document.querySelector(
+                'input[name="status_kehadiran"]:checked'
+            );
+
+            const bagian = document.getElementById('bagian-alasan');
+            const alasan = document.getElementById('keterangan');
+
+            if (pilihan && pilihan.value === 'Tidak Hadir') {
+                bagian.style.display = 'block';
+                alasan.required = true;
+            } else {
+                bagian.style.display = 'none';
+                alasan.required = false;
+            }
+        }
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pengaturan Profil Guru | E-Absensi</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            background: #f4f7fb;
+            color: #19352b;
+            font-family: Arial, sans-serif;
+        }
+        .main {
+            min-height: 100vh;
+            margin-left: 250px;
+            padding: 30px;
+        }
+        .topbar {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+        .topbar h1 { margin: 0; color: #075c3b; font-size: 24px; }
+        .topbar p { margin: 6px 0 0; color: #718096; font-size: 14px; }
+        .mobile-menu {
+            display: none;
+            border: 0;
+            border-radius: 8px;
+            padding: 9px 12px;
+            background: white;
+            font-size: 20px;
+            cursor: pointer;
+        }
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+            max-width: 1050px;
+        }
+        .card {
+            padding: 23px;
+            border: 1px solid #e8efe9;
+            border-radius: 14px;
+            background: white;
+            box-shadow: 0 4px 15px rgba(20, 70, 45, .04);
+        }
+        .card h2 { margin: 0 0 7px; color: #075c3b; font-size: 18px; }
+        .description { margin: 0 0 20px; color: #718096; font-size: 13px; line-height: 1.5; }
+        .profile-photo {
+            width: 86px;
+            height: 86px;
+            margin-bottom: 18px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #e0f3e8;
+        }
+        .photo-placeholder {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #08794d;
+            font-size: 32px;
+            font-weight: bold;
+        }
+        .field { margin-bottom: 15px; }
+        label {
+            display: block;
+            margin-bottom: 7px;
+            color: #40574b;
+            font-size: 13px;
+            font-weight: 700;
+        }
+        input {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid #d5e0d9;
+            border-radius: 8px;
+            color: #19352b;
+            font-size: 14px;
+        }
+        input:focus { border-color: #12a36a; outline: 2px solid #d8f3e4; }
+        small { display: block; margin-top: 6px; color: #819087; font-size: 11px; }
+        .button {
+            display: inline-block;
+            border: 0;
+            border-radius: 8px;
+            padding: 11px 16px;
+            background: #08794d;
+            color: white;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .button:hover { background: #075c3b; }
+        .logout-button { background: #a83232; }
+        .logout-button:hover { background: #862626; }
+        .notice {
+            max-width: 1050px;
+            margin-bottom: 15px;
+            padding: 12px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+        }
+        .notice-success { background: #dcfce7; color: #166534; }
+        .notice-error { background: #fee2e2; color: #991b1b; }
+        .notice-warning { background: #fef3c7; color: #92400e; }
+        .account-actions { max-width: 1050px; margin-top: 18px; }
+        @media (max-width: 950px) {
+            .cards { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 768px) {
+            .main { margin-left: 0; padding: 20px; }
+            .mobile-menu { display: inline-block; }
+        }
+        @media (max-width: 480px) {
+            .main { padding: 16px 12px; }
+            .card { padding: 18px; }
+            .topbar h1 { font-size: 20px; }
+        }
+    </style>
+</head>
+<body>
+    {% include 'guru/sidebar_guru.html' %}
+
+    <main class="main">
+        <header class="topbar">
+            <button type="button" class="mobile-menu" aria-label="Buka menu"
+                onclick="document.getElementById('sidebar').classList.toggle('active')">☰</button>
+            <div>
+                <h1>Pengaturan Akun Guru</h1>
+                <p>Kelola profil, foto, dan keamanan akun Anda.</p>
+            </div>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+        <div class="notice notice-{{ category }}" role="status">{{ message }}</div>
+        {% endfor %}
+        {% endwith %}
+
+        <section class="cards">
+            <article class="card">
+                <h2>Profil Guru</h2>
+                <p class="description">Informasi ini tersimpan pada akun guru yang sama dan terlihat oleh admin.</p>
+
+                {% if guru.foto_profil %}
+                {% set foto_path = guru.foto_profil.replace('\\', '/') %}
+                {% if foto_path.startswith('static/') %}
+                {% set foto_path = foto_path[7:] %}
+                {% elif not foto_path.startswith('uploads/') %}
+                {% set foto_path = 'uploads/' ~ foto_path %}
+                {% endif %}
+                <img class="profile-photo" src="{{ url_for('static', filename=foto_path) }}"
+                    alt="Foto {{ guru.nama_lengkap }}">
+                {% else %}
+                <div class="profile-photo photo-placeholder" aria-label="Foto profil belum tersedia">
+                    {{ (guru.nama_lengkap or '?')[:1]|upper }}
+                </div>
+                {% endif %}
+
+                <form method="POST" enctype="multipart/form-data">
+                    <input type="hidden" name="aksi" value="profil">
+                    <div class="field">
+                        <label for="nama_lengkap">Nama lengkap</label>
+                        <input id="nama_lengkap" name="nama_lengkap"
+                            value="{{ request.form.get('nama_lengkap', guru.nama_lengkap) }}" required>
+                    </div>
+                    <div class="field">
+                        <label for="nip">NIP</label>
+                        <input id="nip" name="nip" value="{{ request.form.get('nip', guru.nip or '') }}">
+                    </div>
+                    <div class="field">
+                        <label for="email">Email</label>
+                        <input id="email" name="email" type="email"
+                            value="{{ request.form.get('email', guru.email or '') }}" required>
+                    </div>
+                    <div class="field">
+                        <label for="foto_profil">Foto profil</label>
+                        <input id="foto_profil" name="foto_profil" type="file" accept=".jpg,.jpeg,.png">
+                        <small>Opsional, JPG/PNG maksimal 5 MB. Foto ini juga diperbarui pada Data Guru admin.</small>
+                    </div>
+                    <button class="button" type="submit">Simpan Profil</button>
+                </form>
+            </article>
+
+            <article class="card">
+                <h2>Ubah Password</h2>
+                <p class="description">Masukkan password lama, lalu buat password baru minimal 8 karakter.</p>
+                <form method="POST">
+                    <input type="hidden" name="aksi" value="password">
+                    <div class="field">
+                        <label for="password_lama">Password lama</label>
+                        <input id="password_lama" name="password_lama" type="password"
+                            autocomplete="current-password" required>
+                    </div>
+                    <div class="field">
+                        <label for="password_baru">Password baru</label>
+                        <input id="password_baru" name="password_baru" type="password"
+                            autocomplete="new-password" minlength="8" required>
+                    </div>
+                    <div class="field">
+                        <label for="konfirmasi_password">Konfirmasi password baru</label>
+                        <input id="konfirmasi_password" name="konfirmasi_password" type="password"
+                            autocomplete="new-password" minlength="8" required>
+                    </div>
+                    <button class="button" type="submit">Ubah Password</button>
+                </form>
+            </article>
+        </section>
+
+        <div class="account-actions">
+            <a class="button logout-button" href="{{ url_for('logout_guru') }}">Keluar Akun</a>
+        </div>
+    </main>
+</body>
+</html>

@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arsip Konfirmasi & Absensi Siswa - PRISMA</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #f4f6fa;
+            color: #263445;
+        }
+
+        .sidebar {
+            position: fixed;
+            inset: 0 auto 0 0;
+            width: 250px;
+            height: 100vh;
+            padding: 25px 18px;
+            overflow-y: auto;
+            background: #183b66;
+            color: white;
+        }
+
+        .sidebar h2 {
+            margin: 0;
+            text-align: center;
+        }
+
+        .subtitle {
+            margin: 8px 0 30px;
+            color: #cbd8e8;
+            font-size: 12px;
+            text-align: center;
+        }
+
+        .menu-title {
+            margin: 20px 10px 10px;
+            color: #aebfd4;
+            font-size: 11px;
+            text-transform: uppercase;
+        }
+
+        .sidebar a {
+            display: block;
+            margin-bottom: 5px;
+            padding: 12px;
+            border-radius: 7px;
+            color: white;
+            font-size: 14px;
+            text-decoration: none;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #2d5685;
+        }
+
+        .sidebar a.admin-notification-link {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .logout {
+            margin-top: 25px;
+            background: #a83232;
+        }
+
+        .main {
+            min-height: 100vh;
+            margin-left: 250px;
+            padding: 30px;
+        }
+
+        .topbar,
+        .archive-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .topbar {
+            margin-bottom: 22px;
+        }
+
+        h1,
+        h2,
+        h3 {
+            color: #183b66;
+        }
+
+        .topbar h1 {
+            margin: 0;
+            font-size: 25px;
+        }
+
+        .description {
+            margin: 7px 0 0;
+            color: #718096;
+            font-size: 14px;
+        }
+
+        .date-section,
+        .archive-card {
+            margin-bottom: 18px;
+            padding: 22px;
+            border-radius: 12px;
+            background: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, .04);
+        }
+
+        .date-section > h2 {
+            margin: 0 0 16px;
+            font-size: 18px;
+        }
+
+        .archive-card h3 {
+            margin: 0;
+            font-size: 16px;
+        }
+
+        .archive-meta {
+            margin: 9px 0 13px;
+            color: #64748b;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 10px 14px;
+            border-radius: 7px;
+            background: #147d52;
+            color: white;
+            font-size: 13px;
+            font-weight: bold;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .button:hover {
+            background: #0c633f;
+        }
+
+        details {
+            margin-top: 15px;
+            border-top: 1px solid #e8edf3;
+            padding-top: 12px;
+        }
+
+        summary {
+            color: #24558d;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .schedule {
+            margin-top: 14px;
+            padding: 14px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+        }
+
+        .schedule h4 {
+            margin: 0 0 6px;
+            color: #183b66;
+        }
+
+        .schedule p {
+            margin: 0 0 10px;
+            color: #64748b;
+            font-size: 12px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 430px;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 9px 10px;
+            border-bottom: 1px solid #e8edf3;
+            font-size: 12px;
+            text-align: left;
+        }
+
+        th {
+            background: #f3f6fa;
+            color: #183b66;
+        }
+
+        .empty {
+            padding: 35px;
+            border-radius: 12px;
+            background: white;
+            color: #718096;
+            text-align: center;
+        }
+
+        @media (max-width: 700px) {
+            .sidebar {
+                position: relative;
+                width: 100%;
+                height: auto;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 18px;
+            }
+
+            .topbar,
+            .archive-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='admin-sidebar.css') }}">
+</head>
+
+<body>
+    <aside class="sidebar">
+        <h2>PRISMA</h2>
+        <div class="subtitle">Panel Administrator</div>
+        <div class="menu-title">Menu Utama</div>
+        <a href="{{ url_for('dashboard_admin') }}">Dashboard</a>
+        <a href="{{ url_for('admin_data_siswa') }}">Data Siswa</a>
+        <a href="{{ url_for('admin_data_guru') }}">Data Guru</a>
+        <a href="{{ url_for('admin_data_kelas') }}">Data Kelas</a>
+        <a href="{{ url_for('admin_mata_pelajaran') }}">Mata Pelajaran</a>
+        <a href="{{ url_for('admin_jadwal_pelajaran') }}">Jadwal Pelajaran</a>
+        <div class="menu-title">Manajemen Absensi</div>
+        <a href="{{ url_for('pengaturan_jadwal_admin') }}">Pengaturan Jam Absensi</a>
+        <a href="{{ url_for('admin_konfirmasi_kehadiran_guru') }}" class="admin-notification-link">
+            <span>Konfirmasi Kehadiran Guru</span>
+            {% if jumlah_konfirmasi_guru_belum_ditangani %}
+            <span class="admin-notification-badge"
+                title="{{ jumlah_konfirmasi_guru_belum_ditangani }} konfirmasi belum ditangani">
+                {{ jumlah_konfirmasi_guru_belum_ditangani }}
+            </span>
+            {% endif %}
+        </a>
+        <a href="{{ url_for('admin_arsip_konfirmasi_guru') }}" class="active">Arsip Konfirmasi & Absensi Siswa</a>
+        <a href="{{ url_for('admin_rekap_absensi') }}">Rekap Absensi</a>
+        <a href="{{ url_for('admin_hari_libur') }}">Hari Libur</a>
+        <div class="menu-title">Pengaturan Sistem</div>
+        <a href="{{ url_for('pengaturan_gps_admin') }}">Pengaturan GPS</a>
+        <a href="{{ url_for('logout_admin') }}" class="logout">Keluar</a>
+    </aside>
+
+    <main class="main">
+        <header class="topbar">
+            <div>
+                <h1>Arsip Konfirmasi & Absensi Siswa</h1>
+                <p class="description">
+                    Arsip berisi laporan ketidakhadiran guru, keputusan jadwal,
+                    dan status absensi siswa terkait.
+                </p>
+            </div>
+        </header>
+
+        {% for kelompok in kelompok_tanggal %}
+        <section class="date-section">
+            <h2>Tanggal Tidak Hadir · {{ kelompok.tanggal.strftime('%d-%m-%Y') }}</h2>
+            {% for arsip in kelompok.daftar_arsip %}
+            <article class="archive-card">
+                <div class="archive-header">
+                    <div>
+                        <h3>{{ arsip.nama_guru }}</h3>
+                        <div class="archive-meta">
+                            NIP: {{ arsip.nip or '-' }} ·
+                            {{ arsip.jumlah_jadwal }} jadwal ·
+                            {{ arsip.jumlah_catatan_siswa }} catatan siswa<br>
+                            Diarsipkan: {{ arsip.diarsipkan_pada.strftime('%d-%m-%Y %H:%M') }}
+                        </div>
+                    </div>
+                    <a class="button" href="{{ url_for(
+                        'admin_cetak_arsip_konfirmasi_guru',
+                        id_arsip=arsip.id_arsip
+                    ) }}">Cetak PDF</a>
+                </div>
+
+                {% if arsip.snapshot.guru.keterangan %}
+                <p class="archive-meta">
+                    <strong>Alasan tidak hadir:</strong>
+                    {{ arsip.snapshot.guru.keterangan }}
+                </p>
+                {% endif %}
+
+                <details>
+                    <summary>Lihat data jadwal dan absensi siswa</summary>
+                    {% for jadwal in arsip.snapshot.daftar_jadwal %}
+                    <section class="schedule">
+                        <h4>{{ jadwal.nama_mapel }} · {{ jadwal.nama_kelas }}</h4>
+                        <p>
+                            {{ jadwal.jam_mulai }}–{{ jadwal.jam_selesai }} ·
+                            {% if jadwal.status_pengganti == 'Diganti' %}
+                            Guru pengganti: {{ jadwal.nama_pengganti or '-' }}
+                            {% else %}
+                            Jam Kosong
+                            {% endif %}
+                        </p>
+                        <div class="table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>No.</th>
+                                        <th>Nama Siswa</th>
+                                        <th>Status Absensi</th>
+                                        <th>Waktu Absen</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for siswa in jadwal.daftar_siswa %}
+                                    <tr>
+                                        <td>{{ loop.index }}</td>
+                                        <td>{{ siswa.nama }}</td>
+                                        <td>{{ siswa.status }}</td>
+                                        <td>{{ siswa.waktu_absen or '-' }}</td>
+                                    </tr>
+                                    {% else %}
+                                    <tr>
+                                        <td colspan="4">Tidak ada data siswa di kelas ini.</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                    {% else %}
+                    <p class="archive-meta">Tidak ada jadwal mengajar pada tanggal ini.</p>
+                    {% endfor %}
+                </details>
+            </article>
+            {% endfor %}
+        </section>
+        {% else %}
+        <section class="empty">
+            Belum ada arsip konfirmasi ketidakhadiran guru.
+        </section>
+        {% endfor %}
+    </main>
+    <script src="{{ url_for('static', filename='admin-sidebar.js') }}" defer></script>
+</body>
+
+</html>

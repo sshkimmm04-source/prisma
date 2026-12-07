@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atur Guru Pengganti | PRISMA</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            padding: 25px;
+            background: #f3f6fb;
+            color: #26364d;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 25px auto;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px rgba(0, 0, 0, .06);
+        }
+
+        h2 {
+            color: #183b66;
+            margin-top: 0;
+        }
+
+        .info {
+            background: #edf5ff;
+            padding: 15px;
+            border-radius: 8px;
+            line-height: 1.7;
+        }
+
+        .jadwal {
+            border: 1px solid #e0e6ef;
+            border-radius: 9px;
+            padding: 18px;
+            margin-top: 15px;
+        }
+
+        .jadwal h3 {
+            color: #183b66;
+            margin-top: 0;
+        }
+
+        select {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #ccd5e2;
+            border-radius: 7px;
+            margin-top: 8px;
+            background: white;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        button {
+            padding: 11px 18px;
+            background: #183b66;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+
+        button:hover {
+            background: #28558a;
+        }
+
+        .status {
+            margin-top: 12px;
+            color: #187443;
+            font-weight: bold;
+        }
+
+        .back {
+            display: inline-block;
+            margin-bottom: 18px;
+            color: #183b66;
+            text-decoration: none;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+
+            .card {
+                padding: 17px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+
+        <a class="back" href="{{ url_for('admin_konfirmasi_kehadiran_guru') }}">
+            ← Kembali ke Konfirmasi Guru
+        </a>
+
+        <div class="card">
+            <h2>Pengaturan Guru Pengganti</h2>
+
+            <div class="info">
+                <strong>Guru:</strong> {{ konfirmasi.nama_lengkap }}<br>
+                <strong>NIP:</strong> {{ konfirmasi.nip }}<br>
+                <strong>Tanggal:</strong>
+                {{ konfirmasi.tanggal.strftime('%d-%m-%Y') }}<br>
+                <strong>Alasan:</strong>
+                {{ konfirmasi.keterangan or '-' }}
+            </div>
+
+            <p>
+                Tentukan guru pengganti atau pilih Jam Kosong
+                untuk setiap jadwal berikut.
+            </p>
+        </div>
+
+        {% for jadwal in daftar_jadwal %}
+        <div class="card jadwal">
+
+            <h3>{{ jadwal.nama_mapel }} - {{ jadwal.nama_kelas }}</h3>
+
+            <p>
+                Jam:
+                {{ jadwal.jam_mulai }} - {{ jadwal.jam_selesai }}
+            </p>
+
+            {% if jadwal.status_pengganti == 'Diganti' %}
+            <div class="status">
+                Pengganti: {{ jadwal.nama_pengganti }}
+            </div>
+            {% elif jadwal.status_pengganti == 'Jam Kosong' %}
+            <div class="status">
+                Status: Jam Kosong
+            </div>
+            {% else %}
+            <div class="status" style="color:#b7791f;">
+                Belum ditentukan
+            </div>
+            {% endif %}
+
+            <form method="POST">
+
+                <input type="hidden" name="id_jadwal" value="{{ jadwal.id_jadwal }}">
+
+                <label>Pilihan Penanganan Jadwal</label>
+
+                <select name="status_pengganti" required onchange="aturPilihan(this)">
+
+                    <option value="">-- Pilih tindakan --</option>
+
+                    <option value="Diganti" {% if jadwal.status_pengganti=='Diganti' %} selected {% endif %}>
+                        Gunakan Guru Pengganti
+                    </option>
+
+                    <option value="Jam Kosong" {% if jadwal.status_pengganti=='Jam Kosong' %} selected {% endif %}>
+                        Jam Kosong
+                    </option>
+                </select>
+
+                <div class="pilihan-guru">
+                    <label>Pilih Guru Pengganti</label>
+
+                    <select name="id_guru_pengganti">
+                        <option value="">-- Pilih guru --</option>
+
+                        {% for guru in daftar_guru %}
+                        <option value="{{ guru.id_guru }}" {% if jadwal.id_guru_pengganti==guru.id_guru %} selected {%
+                            endif %}>
+                            {{ guru.nama_lengkap }} ({{ guru.nip }})
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <button type="submit">Simpan Keputusan</button>
+            </form>
+
+        </div>
+        {% else %}
+        <div class="card">
+            Tidak ada jadwal mengajar yang terdampak pada tanggal ini.
+        </div>
+        {% endfor %}
+
+    </div>
+
+    <script>
+        function aturPilihan(select) {
+            const form = select.closest('form');
+            const bagianGuru = form.querySelector('.pilihan-guru');
+            const pilihanGuru = bagianGuru.querySelector('select');
+
+            if (select.value === 'Diganti') {
+                bagianGuru.style.display = 'block';
+                pilihanGuru.required = true;
+            } else {
+                bagianGuru.style.display = 'none';
+                pilihanGuru.required = false;
+                pilihanGuru.value = '';
+            }
+        }
+
+        document.querySelectorAll('select[name="status_pengganti"]').forEach(aturPilihan);
+    </script>
+
+</body>
+
+</html>

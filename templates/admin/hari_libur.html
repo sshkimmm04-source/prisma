@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hari Libur | Admin PRISMA</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #f4f6fa;
+            color: #263445;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .sidebar {
+            width: 250px;
+            min-height: 100vh;
+            position: fixed;
+            inset: 0 auto 0 0;
+            display: flex;
+            flex-direction: column;
+            padding: 27px 18px;
+            background: #183b66;
+            color: white;
+        }
+
+        .sidebar h2 {
+            padding: 0 10px;
+            font-size: 22px;
+            color: white;
+        }
+
+        .subtitle {
+            padding: 4px 10px 24px;
+            color: #cbd8e8;
+            font-size: 12px;
+        }
+
+        .menu-title {
+            margin: 10px 0;
+            padding: 0 12px;
+            color: #aebfd4;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+        }
+
+        .sidebar a {
+            display: block;
+            margin-bottom: 5px;
+            padding: 11px 13px;
+            border-radius: 9px;
+            color: #e4f1e9;
+            font-size: 13px;
+            text-decoration: none;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #2d5685;
+            color: white;
+        }
+
+        .sidebar .logout {
+            margin-top: auto;
+            color: #ffe1df;
+        }
+
+        .main {
+            max-width: 1500px;
+            margin-left: 250px;
+            padding: 32px;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 23px;
+        }
+
+        h1,
+        h2 {
+            color: #183b66;
+        }
+
+        h1 {
+            font-size: 25px;
+        }
+
+        .description {
+            margin-top: 7px;
+            color: #718096;
+            font-size: 13px;
+        }
+
+        .columns {
+            display: grid;
+            grid-template-columns: minmax(280px, .75fr) minmax(0, 1.5fr);
+            align-items: start;
+            gap: 20px;
+        }
+
+        .card {
+            min-width: 0;
+            padding: 22px;
+            border: 1px solid #e8edf3;
+            border-radius: 15px;
+            background: white;
+            box-shadow: 0 5px 18px rgba(24, 59, 102, .045);
+        }
+
+        .card h2 {
+            margin-bottom: 17px;
+            font-size: 17px;
+        }
+
+        .field {
+            margin-bottom: 14px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            color: #334155;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            min-height: 42px;
+            padding: 10px 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background: white;
+            color: #263445;
+            font: inherit;
+            font-size: 13px;
+        }
+
+        textarea {
+            min-height: 88px;
+            resize: vertical;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: 2px solid #bfdbfe;
+            border-color: #2563eb;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 17px;
+        }
+
+        .button {
+            display: inline-flex;
+            min-height: 39px;
+            align-items: center;
+            justify-content: center;
+            padding: 9px 13px;
+            border: 0;
+            border-radius: 8px;
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+            font: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .button:hover {
+            background: #1d4ed8;
+        }
+
+        .button.secondary {
+            background: #64748b;
+        }
+
+        .button.danger {
+            background: #b42318;
+        }
+
+        .notice {
+            margin-bottom: 14px;
+            padding: 11px 13px;
+            border-radius: 8px;
+            font-size: 13px;
+        }
+
+        .notice.success {
+            background: #eaf2ff;
+            color: #183b66;
+        }
+
+        .notice.error {
+            background: #fef2f2;
+            color: #991b1b;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 620px;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 12px 10px;
+            border-bottom: 1px solid #e8edf3;
+            text-align: left;
+            vertical-align: top;
+            font-size: 12px;
+        }
+
+        th {
+            background: #f3f6fa;
+            color: #183b66;
+            font-size: 11px;
+        }
+
+        .type {
+            display: inline-block;
+            padding: 5px 8px;
+            border-radius: 20px;
+            background: #eaf2ff;
+            color: #2563eb;
+            font-size: 10px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .row-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .row-actions .button {
+            min-height: 32px;
+            padding: 7px 9px;
+            font-size: 11px;
+        }
+
+        .empty {
+            padding: 25px 10px;
+            color: #718096;
+            text-align: center;
+        }
+
+        @media (max-width: 950px) {
+            .columns {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 700px) {
+            .sidebar {
+                position: static;
+                width: auto;
+                min-height: 0;
+            }
+
+            .sidebar .logout {
+                margin-top: 8px;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 20px 14px;
+            }
+
+            .topbar {
+                display: block;
+            }
+
+            .card {
+                padding: 17px 14px;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='admin-sidebar.css') }}">
+</head>
+
+<body>
+    <aside class="sidebar">
+        <h2>PRISMA</h2>
+        <div class="subtitle">Panel Administrator</div>
+        <div class="menu-title">MENU UTAMA</div>
+        <a href="{{ url_for('dashboard_admin') }}">Dashboard</a>
+        <a href="{{ url_for('admin_data_siswa') }}">Data Siswa</a>
+        <a href="{{ url_for('admin_data_guru') }}">Data Guru</a>
+        <a href="{{ url_for('admin_data_kelas') }}">Data Kelas</a>
+        <a href="{{ url_for('admin_mata_pelajaran') }}">Mata Pelajaran</a>
+        <a href="{{ url_for('admin_jadwal_pelajaran') }}">Jadwal Pelajaran</a>
+        <div class="menu-title">MANAJEMEN ABSENSI</div>
+        <a href="{{ url_for('pengaturan_jadwal_admin') }}">Pengaturan Jam Absensi</a>
+        <a href="{{ url_for('admin_konfirmasi_kehadiran_guru') }}" class="admin-notification-link">
+            <span>Konfirmasi Kehadiran Guru</span>
+            {% if jumlah_konfirmasi_guru_belum_ditangani %}
+            <span class="admin-notification-badge"
+                title="{{ jumlah_konfirmasi_guru_belum_ditangani }} konfirmasi belum ditangani">
+                {{ jumlah_konfirmasi_guru_belum_ditangani }}
+            </span>
+            {% endif %}
+        </a>
+        <a href="{{ url_for('admin_arsip_konfirmasi_guru') }}">Arsip Konfirmasi & Absensi Siswa</a>
+        <a href="{{ url_for('admin_rekap_absensi') }}">Rekap Absensi</a>
+        <a href="{{ url_for('admin_hari_libur') }}" class="active">Hari Libur</a>
+        <div class="menu-title">PENGATURAN SISTEM</div>
+        <a href="{{ url_for('pengaturan_gps_admin') }}">Pengaturan GPS</a>
+        <a href="{{ url_for('logout_admin') }}" class="logout">Keluar</a>
+    </aside>
+
+    <main class="main">
+        <header class="topbar">
+            <div>
+                <h1>Pengaturan Hari Libur</h1>
+                <p class="description">Kelola satu atau beberapa tanggal libur yang berlaku untuk seluruh akun PRISMA.
+                </p>
+            </div>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+        <div class="notice {{ category }}" role="alert">{{ message }}</div>
+        {% endfor %}
+        {% endwith %}
+
+        <div class="columns">
+            <section class="card">
+                <h2>{{ 'Ubah Hari Libur' if hari_libur_edit else 'Tambah Hari Libur' }}</h2>
+                <form method="POST"
+                    action="{{ url_for('admin_edit_hari_libur', id_libur=hari_libur_edit.id_libur) if hari_libur_edit else url_for('admin_hari_libur') }}">
+                    <div class="field">
+                        <label for="nama_libur">Nama hari libur</label>
+                        <input id="nama_libur" name="nama_libur" maxlength="150" required
+                            value="{{ form_values.get('nama_libur', hari_libur_edit.nama_libur if hari_libur_edit else '') }}">
+                    </div>
+
+                    <div class="field">
+                        <label for="jenis_libur">Jenis hari libur</label>
+                        {% set jenis_terpilih = form_values.get('jenis_libur', hari_libur_edit.jenis_libur if
+                        hari_libur_edit else '') %}
+                        <select id="jenis_libur" name="jenis_libur" required>
+                            <option value="">Pilih jenis</option>
+                            {% for jenis in jenis_hari_libur %}
+                            <option value="{{ jenis }}" {% if jenis_terpilih==jenis %}selected{% endif %}>{{ jenis }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="tanggal_mulai">Tanggal mulai</label>
+                        <input id="tanggal_mulai" name="tanggal_mulai" type="date" required
+                            value="{{ form_values.get('tanggal_mulai', hari_libur_edit.tanggal_mulai.isoformat() if hari_libur_edit else '') }}">
+                    </div>
+
+                    <div class="field">
+                        <label for="tanggal_selesai">Tanggal selesai</label>
+                        <input id="tanggal_selesai" name="tanggal_selesai" type="date" required
+                            value="{{ form_values.get('tanggal_selesai', hari_libur_edit.tanggal_selesai.isoformat() if hari_libur_edit else '') }}">
+                    </div>
+
+                    <div class="field">
+                        <label for="keterangan">Keterangan (opsional)</label>
+                        <textarea id="keterangan" name="keterangan"
+                            maxlength="2000">{{ form_values.get('keterangan', hari_libur_edit.keterangan if hari_libur_edit else '') }}</textarea>
+                    </div>
+
+                    <div class="actions">
+                        <button class="button" type="submit">{{ 'Simpan Perubahan' if hari_libur_edit else 'Simpan Hari
+                            Libur' }}</button>
+                        {% if hari_libur_edit %}
+                        <a class="button secondary" href="{{ url_for('admin_hari_libur') }}">Batal</a>
+                        {% endif %}
+                    </div>
+                </form>
+            </section>
+
+            <section class="card">
+                <h2>Daftar Hari Libur</h2>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Nama</th>
+                                <th>Jenis</th>
+                                <th>Periode</th>
+                                <th>Keterangan</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for libur in daftar_hari_libur %}
+                            <tr>
+                                <td><strong>{{ libur.nama_libur }}</strong></td>
+                                <td><span class="type">{{ libur.jenis_libur }}</span></td>
+                                <td>
+                                    {{ libur.tanggal_mulai.strftime('%d-%m-%Y') }}
+                                    {% if libur.tanggal_selesai != libur.tanggal_mulai %}
+                                    <br>s.d. {{ libur.tanggal_selesai.strftime('%d-%m-%Y') }}
+                                    {% endif %}
+                                </td>
+                                <td>{{ libur.keterangan or '-' }}</td>
+                                <td>
+                                    <div class="row-actions">
+                                        <a class="button secondary"
+                                            href="{{ url_for('admin_edit_hari_libur', id_libur=libur.id_libur) }}">Ubah</a>
+                                        <form method="POST"
+                                            action="{{ url_for('admin_hapus_hari_libur', id_libur=libur.id_libur) }}"
+                                            onsubmit="return confirm('Hapus hari libur ini?');">
+                                            <button class="button danger" type="submit">Hapus</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td class="empty" colspan="5">Belum ada hari libur yang diatur.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </main>
+    <script src="{{ url_for('static', filename='admin-sidebar.js') }}" defer></script>
+</body>
+
+</html>

@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - PRESMA - Presensi Madrasah</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 25px;
+            background: linear-gradient(135deg, #eff6ff, #dbeafe, #f8fafc);
+        }
+
+        .card {
+            width: 100%;
+            max-width: 430px;
+            background: #ffffff;
+            padding: 42px 38px;
+            border-radius: 24px;
+            border: 1px solid #e8eef8;
+            box-shadow: 0 18px 50px rgba(30, 64, 175, 0.10);
+        }
+
+        .logo {
+            width: 65px;
+            height: 65px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 22px;
+            border-radius: 19px;
+            background: linear-gradient(135deg, #2563eb, #1e3a8a);
+            color: white;
+            font-size: 27px;
+            font-weight: 800;
+            box-shadow: 0 8px 18px rgba(37, 99, 235, 0.20);
+        }
+
+        .header-title {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .header-title h2 {
+            color: #172554;
+            font-size: 25px;
+            font-weight: 750;
+            margin-bottom: 10px;
+        }
+
+        .header-title p {
+            color: #718096;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .holiday-notice {
+            margin-bottom: 24px;
+            padding: 16px;
+            border: 1px solid #bfdbfe;
+            border-radius: 12px;
+            background: #eff6ff;
+            color: #1e3a8a;
+            font-size: 13px;
+            line-height: 1.6;
+            text-align: center;
+        }
+
+        .holiday-notice strong {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 15px;
+        }
+
+        .holiday-notice p {
+            margin-bottom: 7px;
+        }
+
+        .holiday-notice small {
+            color: #475569;
+        }
+
+        .login-error {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 20px;
+            padding: 14px 15px;
+            border: 1px solid #fecaca;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #fff7f7, #fffafa);
+            box-shadow: 0 7px 18px rgba(185, 28, 28, 0.07);
+            color: #7f1d1d;
+            animation: error-appear 0.25s ease-out;
+        }
+
+        .login-error-icon {
+            display: flex;
+            flex: 0 0 30px;
+            width: 30px;
+            height: 30px;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            background: #fee2e2;
+            color: #b91c1c;
+            font-size: 17px;
+            font-weight: 800;
+        }
+
+        .login-error strong {
+            display: block;
+            margin: 1px 0 4px;
+            color: #991b1b;
+            font-size: 13px;
+        }
+
+        .login-error p {
+            color: #7f1d1d;
+            font-size: 12px;
+            line-height: 1.55;
+        }
+
+        @keyframes error-appear {
+            from {
+                opacity: 0;
+                transform: translateY(-5px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .form-group {
+            margin-bottom: 21px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 9px;
+            color: #334155;
+            font-size: 13px;
+            font-weight: 650;
+        }
+
+        .form-group input {
+            width: 100%;
+            height: 50px;
+            padding: 0 15px;
+            border: 1px solid #dce4f0;
+            border-radius: 11px;
+            background: #f8faff;
+            color: #1e293b;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.25s ease;
+        }
+
+        .form-group input::placeholder {
+            color: #a0aec0;
+        }
+
+        .form-group input:focus {
+            border-color: #3b82f6;
+            background: #ffffff;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.10);
+        }
+
+        .register-link {
+            text-align: center;
+            margin-top: 5px;
+            margin-bottom: 23px;
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .register-link a {
+            color: #2563eb;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .register-link a:hover {
+            text-decoration: underline;
+        }
+
+        .btn-primary {
+            width: 100%;
+            height: 51px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(120deg, #2563eb, #1d4ed8);
+            color: white;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 7px 17px rgba(37, 99, 235, 0.18);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(120deg, #1d4ed8, #1e3a8a);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 22px rgba(37, 99, 235, 0.23);
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #edf1f7;
+            color: #94a3b8;
+            font-size: 11px;
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 18px;
+            }
+
+            .card {
+                padding: 34px 23px;
+                border-radius: 20px;
+            }
+
+            .header-title h2 {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="card">
+
+        <div class="logo">P</div>
+
+        <div class="header-title">
+            <h2>PRESMA</h2>
+            <p>Presensi Madrasah<br>
+                Silakan masuk menggunakan akun siswa Anda.</p>
+        </div>
+
+        {% if pesan_hari_libur %}
+        <div class="holiday-notice" role="status">
+            <strong>Sekolah sedang libur</strong>
+            <p>{{ pesan_hari_libur }}</p>
+            <small>Login siswa tidak tersedia selama hari libur.</small>
+        </div>
+        {% else %}
+        {% if pesan_error %}
+        <div class="login-error" role="alert" aria-live="assertive">
+            <span class="login-error-icon" aria-hidden="true">!</span>
+            <div>
+                <strong>Login belum berhasil</strong>
+                <p>{{ pesan_error }}</p>
+            </div>
+        </div>
+        {% endif %}
+        <form action="/login" method="POST">
+
+            <div class="form-group">
+                <label for="nisn">NISN atau Email</label>
+                <input type="text" id="nisn" name="nisn" placeholder="Masukkan NISN atau Email Anda"
+                    autocomplete="username" value="{{ identitas_login or '' }}" required>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" placeholder="Masukkan password Anda"
+                    autocomplete="current-password" required>
+            </div>
+
+            <div class="register-link">
+                Belum punya akun?
+                <a href="/register">Daftar di sini</a>
+            </div>
+
+            <button type="submit" class="btn-primary">
+                Masuk ke Dashboard
+            </button>
+
+        </form>
+        {% endif %}
+
+        <div class="footer">
+            Sistem Informasi Presensi Madrasah
+        </div>
+
+    </div>
+
+</body>
+
+</html>

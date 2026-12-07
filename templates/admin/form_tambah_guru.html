@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tambah Guru - E-Absensi</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f6fa;
+            color: #263445;
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 250px;
+            height: 100vh;
+            background: #183b66;
+            color: white;
+            padding: 25px 18px;
+            overflow-y: auto;
+        }
+
+        .sidebar h2 {
+            text-align: center;
+            font-size: 22px;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 12px;
+            color: #cbd8e8;
+            margin-bottom: 30px;
+        }
+
+        .menu-title {
+            font-size: 11px;
+            color: #aebfd4;
+            margin: 20px 10px 10px;
+            text-transform: uppercase;
+        }
+
+        .sidebar a {
+            display: block;
+            padding: 13px 12px;
+            color: white;
+            text-decoration: none;
+            border-radius: 7px;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #2d5685;
+        }
+
+        .logout {
+            margin-top: 25px;
+            background: #a83232;
+        }
+
+        .logout:hover {
+            background: #862626 !important;
+        }
+
+        .main {
+            margin-left: 250px;
+            padding: 30px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            gap: 15px;
+        }
+
+        .topbar h1 {
+            color: #183b66;
+            font-size: 25px;
+        }
+
+        .topbar p {
+            color: #788595;
+            font-size: 14px;
+            margin-top: 6px;
+        }
+
+        .admin-info {
+            background: white;
+            padding: 12px 18px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .form-card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, .04);
+            max-width: 850px;
+        }
+
+        .form-header {
+            margin-bottom: 25px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid #edf0f4;
+        }
+
+        .form-header h2 {
+            color: #183b66;
+            font-size: 20px;
+            margin-bottom: 8px;
+        }
+
+        .form-header p {
+            color: #788595;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group.full {
+            grid-column: span 2;
+        }
+
+        .form-group label {
+            font-size: 13px;
+            font-weight: bold;
+            color: #34445a;
+            margin-bottom: 9px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 13px 14px;
+            border: 1px solid #dce3ec;
+            border-radius: 7px;
+            outline: none;
+            font-size: 14px;
+            color: #263445;
+            transition: .2s;
+        }
+
+        .form-group input:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, .1);
+        }
+
+        .form-group small {
+            color: #8994a3;
+            font-size: 11px;
+            margin-top: 7px;
+        }
+
+        .info-box {
+            background: #eff6ff;
+            border: 1px solid #dbeafe;
+            color: #24558b;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 12px;
+            line-height: 1.6;
+            margin-top: 22px;
+        }
+
+        .alert {
+            padding: 13px 15px;
+            background: #fee2e2;
+            color: #991b1b;
+            border-radius: 7px;
+            font-size: 13px;
+            margin-bottom: 20px;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 28px;
+            padding-top: 20px;
+            border-top: 1px solid #edf0f4;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 7px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .btn-back {
+            background: #e8edf3;
+            color: #526174;
+        }
+
+        .btn-back:hover {
+            background: #dce3ec;
+        }
+
+        .btn-save {
+            background: #183b66;
+            color: white;
+        }
+
+        .btn-save:hover {
+            background: #24558b;
+        }
+
+        @media (max-width: 800px) {
+            .sidebar {
+                width: 190px;
+            }
+
+            .main {
+                margin-left: 190px;
+                padding: 20px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .sidebar {
+                position: relative;
+                width: 100%;
+                height: auto;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 18px;
+            }
+
+            .topbar {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .form-card {
+                padding: 20px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-group.full {
+                grid-column: span 1;
+            }
+
+            .form-actions {
+                flex-direction: column-reverse;
+            }
+
+            .form-actions .btn {
+                text-align: center;
+                width: 100%;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='admin-sidebar.css') }}">
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <h2>PRISMA</h2>
+        <div class="subtitle">Panel Administrator</div>
+
+        <div class="menu-title">Menu Utama</div>
+
+        <a href="{{ url_for('dashboard_admin') }}">Dashboard</a>
+        <a href="{{ url_for('admin_data_siswa') }}">Data Siswa</a>
+        <a href="{{ url_for('admin_data_guru') }}" class="active">Data Guru</a>
+        <a href="{{ url_for('admin_data_kelas') }}">Data Kelas</a>
+        <a href="{{ url_for('admin_mata_pelajaran') }}">Mata Pelajaran</a>
+        <a href="{{ url_for('admin_jadwal_pelajaran') }}">Jadwal Pelajaran</a>
+
+        <div class="menu-title">Manajemen Absensi</div>
+
+        <a href="{{ url_for('pengaturan_jadwal_admin') }}">Pengaturan Jam Absensi</a>
+        <a href="{{ url_for('admin_konfirmasi_kehadiran_guru') }}" class="admin-notification-link">
+            <span>Konfirmasi Kehadiran Guru</span>
+            {% if jumlah_konfirmasi_guru_belum_ditangani %}
+            <span class="admin-notification-badge"
+                title="{{ jumlah_konfirmasi_guru_belum_ditangani }} konfirmasi belum ditangani">
+                {{ jumlah_konfirmasi_guru_belum_ditangani }}
+            </span>
+            {% endif %}
+        </a>
+        <a href="{{ url_for('admin_arsip_konfirmasi_guru') }}">Arsip Konfirmasi & Absensi Siswa</a>
+        <a href="{{ url_for('admin_rekap_absensi') }}">Rekap Absensi</a>
+        <a href="{{ url_for('admin_hari_libur') }}">Hari Libur</a>
+
+        <div class="menu-title">Pengaturan Sistem</div>
+
+        <a href="{{ url_for('pengaturan_gps_admin') }}">Pengaturan GPS</a>
+        <a href="{{ url_for('logout_admin') }}" class="logout">Keluar</a>
+
+    </aside>
+
+    <!-- KONTEN UTAMA -->
+    <main class="main">
+
+        <div class="topbar">
+            <div>
+                <h1>Tambah Guru</h1>
+                <p>Tambahkan akun guru baru ke dalam sistem E-Absensi.</p>
+            </div>
+
+            <div class="admin-info">
+                Administrator:
+                <strong>{{ session.get('nama_admin') }}</strong>
+            </div>
+        </div>
+
+        <section class="form-card">
+
+            <div class="form-header">
+                <h2>Formulir Data Guru</h2>
+                <p>
+                    Lengkapi informasi guru berikut untuk membuat
+                    akun akses ke sistem E-Absensi.
+                </p>
+            </div>
+
+            {% if pesan %}
+            <div class="alert">
+                {{ pesan }}
+            </div>
+            {% endif %}
+
+            <form method="POST" action="{{ url_for('admin_tambah_guru') }}"
+                enctype="multipart/form-data">
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label for="nip">Nomor Induk Pegawai (NIP)</label>
+                        <input type="text" id="nip" name="nip" placeholder="Masukkan NIP guru"
+                            value="{{ request.form.get('nip', '') }}">
+                        <small>NIP boleh dikosongkan jika belum tersedia.</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="nama_lengkap">Nama Lengkap *</label>
+                        <input type="text" id="nama_lengkap" name="nama_lengkap"
+                            placeholder="Masukkan nama lengkap guru"
+                            value="{{ request.form.get('nama_lengkap', '') }}" required>
+                    </div>
+
+                    <div class="form-group full">
+                        <label for="email">Email Aktif *</label>
+                        <input type="email" id="email" name="email" placeholder="contoh@email.com"
+                            value="{{ request.form.get('email', '') }}" required>
+                    </div>
+
+                    <div class="form-group full">
+                        <label for="password">Password Awal Guru *</label>
+                        <input type="password" id="password" name="password" placeholder="Buat password untuk akun guru"
+                            required>
+                        <small>Password ini akan digunakan guru untuk login pertama kali.</small>
+                    </div>
+
+                    <div class="form-group full">
+                        <label for="foto_profil">Foto Profil</label>
+                        <input type="file" id="foto_profil" name="foto_profil" accept=".jpg,.jpeg,.png">
+                        <small>Opsional. Format JPG atau PNG, ukuran maksimal 5 MB.</small>
+                    </div>
+
+                </div>
+
+                <div class="info-box">
+                    <strong>Informasi:</strong><br>
+                    Akun yang dibuat melalui formulir ini akan memiliki
+                    hak akses sebagai Guru. Password akan disimpan dalam
+                    bentuk hash untuk menjaga keamanan akun.
+                </div>
+
+                <div class="form-actions">
+
+                    <a href="{{ url_for('admin_data_guru') }}" class="btn btn-back">
+                        Kembali
+                    </a>
+
+                    <button type="submit" class="btn btn-save">
+                        Simpan Guru
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </main>
+
+    <script src="{{ url_for('static', filename='admin-sidebar.js') }}" defer></script>
+</body>
+
+</html>

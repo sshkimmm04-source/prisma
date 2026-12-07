@@ -1,0 +1,297 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Absensi | E-Absensi</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: #f4f8f5;
+            color: #19352b;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            gap: 15px;
+        }
+
+        h1 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 25px;
+        }
+
+        .subtitle {
+            color: #819087;
+            font-size: 13px;
+            margin-top: 7px;
+        }
+
+        .back {
+            background: #08794d;
+            color: white;
+            padding: 11px 17px;
+            text-decoration: none;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .card {
+            background: white;
+            padding: 24px;
+            border-radius: 16px;
+            box-shadow: 0 4px 18px rgba(20,70,45,0.05);
+        }
+
+        .card-title {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 17px;
+            margin-bottom: 18px;
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 950px;
+        }
+
+        th {
+            background: #f1f8f3;
+            color: #426451;
+            font-size: 12px;
+            text-align: left;
+            padding: 15px;
+        }
+
+        td {
+            padding: 14px 15px;
+            border-bottom: 1px solid #edf2ee;
+            font-size: 13px;
+        }
+
+        .status {
+            background: #e5f7ec;
+            color: #08794d;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 35px 15px;
+            color: #819087;
+        }
+
+        .gps {
+            color: #08794d;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .no-gps {
+            color: #999;
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 17px 12px;
+            }
+
+            .header {
+                align-items: flex-start;
+            }
+
+            h1 {
+                font-size: 20px;
+            }
+
+            .card {
+                padding: 16px 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <div>
+            <h1>Data Absensi</h1>
+            <p class="subtitle">
+                Riwayat absensi siswa kelas binaan {{ nama_guru }}
+            </p>
+        </div>
+
+        <a href="/guru/dashboard" class="back">
+            ← Dashboard
+        </a>
+    </div>
+
+    {% if hari_libur %}
+    <div style="margin-bottom:16px;padding:14px 17px;border:1px solid #f1d48a;border-radius:10px;background:#fff8df;color:#74520a;line-height:1.6;">
+        <strong>Sekolah sedang libur pada {{ tanggal }}.</strong>
+        {% for libur in hari_libur %}
+        <span>{{ libur.nama_libur }}{% if libur.keterangan %} — {{ libur.keterangan }}{% endif %}</span>{% if not loop.last %}; {% endif %}
+        {% endfor %}
+        Tidak ada siswa yang dihitung sebagai tidak hadir.
+    </div>
+    {% endif %}
+
+    
+<div class="card">
+
+    <h2 class="card-title">Riwayat Absensi Siswa</h2>
+<!-- Filter tanggal dan tombol cetak -->
+<form method="GET" action="{{ url_for('data_absensi_guru') }}"
+      style="margin-bottom: 20px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+
+    <label for="tanggal">Pilih Tanggal:</label>
+
+    <input
+        type="date"
+        id="tanggal"
+        name="tanggal"
+        value="{{ tanggal }}"
+        required
+        style="padding: 9px; border: 1px solid #d1d5db; border-radius: 8px;">
+
+    <button type="submit"
+            style="padding: 10px 17px; background: #08794d; color: white; border: none; border-radius: 8px; cursor: pointer;">
+        Tampilkan
+    </button>
+
+    <a href="{{ url_for('data_absensi_guru', tanggal=tanggal, cetak=1) }}"
+       target="_blank"
+       style="padding: 10px 17px; background: #19352b; color: white; text-decoration: none; border-radius: 8px; font-size: 13px; font-weight: 600;">
+        🖨 Cetak Laporan
+    </a>
+</form>
+
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>No.</th>
+                    <th>NISN</th>
+                    <th>Nama Siswa</th>
+                    <th>Kelas</th>
+                    <th>Tanggal</th>
+                    <th>Absen Masuk</th>
+                    <th>Absen Pulang</th>
+                    <th>Status</th>
+                    <th>Keterangan</th>
+                    <th>Lokasi GPS</th>
+                    <th>Akurasi GPS</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for absensi in daftar_absensi %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ absensi.NISN }}</td>
+                    <td>{{ absensi.Nama_Lengkap }}</td>
+                    <td>{{ absensi.nama_kelas }}</td>
+                    <td>{{ tanggal }}</td>
+
+                    <td>
+                        {% if absensi.jam_masuk %}
+                            {{ absensi.jam_masuk.strftime('%H:%M:%S') }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if absensi.jam_pulang %}
+                            {{ absensi.jam_pulang.strftime('%H:%M:%S') }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <span class="status">
+                            {{ absensi.status_harian }}
+                        </span>
+                    </td>
+
+                    <td>
+                        {% if absensi.alasan %}
+                            {{ absensi.alasan }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if absensi.latitude is not none and absensi.longitude is not none %}
+                            <a
+                                class="gps"
+                                href="https://www.google.com/maps?q={{ absensi.latitude }},{{ absensi.longitude }}"
+                                target="_blank"
+                                rel="noopener noreferrer">
+                                Lihat Lokasi
+                            </a>
+                        {% else %}
+                            <span class="no-gps">Tidak tersedia</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if absensi.akurasi_gps is not none %}
+                            {{ absensi.akurasi_gps }} meter
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                </tr>
+
+                {% else %}
+                <tr>
+                    <td colspan="11" class="empty">
+                        Belum ada siswa dalam kelas binaan Anda.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+
+</div>
+
+</body>
+</html>

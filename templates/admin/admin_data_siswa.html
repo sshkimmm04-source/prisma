@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Siswa - Admin E-Absensi</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f6fa;
+            color: #263445;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: #183b66;
+            color: white;
+            padding: 25px 18px;
+            overflow-y: auto;
+        }
+
+        .sidebar h2 {
+            text-align: center;
+            font-size: 22px;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 12px;
+            color: #cbd8e8;
+            margin-bottom: 30px;
+        }
+
+        .menu-title {
+            font-size: 11px;
+            color: #aebfd4;
+            margin: 20px 10px 10px;
+            text-transform: uppercase;
+        }
+
+        .sidebar a {
+            display: block;
+            padding: 13px 12px;
+            color: white;
+            text-decoration: none;
+            border-radius: 7px;
+            margin-bottom: 5px;
+            font-size: 14px;
+            transition: .2s;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #2d5685;
+        }
+
+        .logout {
+            margin-top: 25px;
+            background: #a83232;
+        }
+
+        .logout:hover {
+            background: #862626 !important;
+        }
+
+        /* KONTEN UTAMA */
+        .main {
+            margin-left: 250px;
+            padding: 30px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            gap: 15px;
+        }
+
+        .topbar h1 {
+            color: #183b66;
+            font-size: 25px;
+        }
+
+        .admin-info {
+            font-size: 14px;
+            color: #555;
+        }
+
+        /* HEADER HALAMAN */
+        .page-header {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            margin-bottom: 22px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, .04);
+        }
+
+        .page-header h2 {
+            color: #183b66;
+            margin-bottom: 9px;
+        }
+
+        .page-header p {
+            color: #718096;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* STATISTIK */
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 22px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, .04);
+            border-left: 4px solid #2563eb;
+        }
+
+        .card p {
+            color: #718096;
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+
+        .card h2 {
+            color: #183b66;
+            font-size: 27px;
+        }
+
+        .card.pindah {
+            border-left-color: #d97706;
+        }
+
+        .card.lulus {
+            border-left-color: #059669;
+        }
+
+        .card.nonaktif {
+            border-left-color: #dc2626;
+        }
+
+        /* KOTAK DATA */
+        .content-box {
+            background: white;
+            padding: 23px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, .04);
+        }
+
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .content-header h3 {
+            color: #183b66;
+        }
+
+        .content-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .class-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .class-card {
+            display: block;
+            padding: 22px;
+            border: 1px solid #e1e8f0;
+            border-radius: 12px;
+            color: #263445;
+            background: white;
+            text-decoration: none;
+            transition: .2s;
+        }
+
+        .class-card:hover,
+        .class-card:focus-visible {
+            border-color: #2563eb;
+            transform: translateY(-3px);
+            box-shadow: 0 7px 18px rgba(37, 99, 235, .10);
+        }
+
+        .class-icon {
+            display: grid;
+            place-items: center;
+            width: 48px;
+            height: 48px;
+            margin-bottom: 17px;
+            border-radius: 10px;
+            color: #2563eb;
+            background: #eaf2ff;
+            font-size: 22px;
+        }
+
+        .class-card h4 {
+            margin-bottom: 8px;
+            color: #183b66;
+            font-size: 19px;
+        }
+
+        .class-card p {
+            margin-bottom: 18px;
+            color: #718096;
+            font-size: 13px;
+        }
+
+        .class-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 14px;
+            border-top: 1px solid #edf0f4;
+            font-size: 12px;
+        }
+
+        .class-count {
+            color: #64748b;
+        }
+
+        .class-open {
+            color: #24558b;
+            font-weight: bold;
+        }
+
+        /* TOMBOL */
+        .btn {
+            display: inline-block;
+            border: none;
+            padding: 11px 16px;
+            border-radius: 7px;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background: #183b66;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #24558d;
+        }
+
+        .btn-edit {
+            background: #e0edff;
+            color: #1d4ed8;
+        }
+
+        .btn-detail {
+            background: #e0f2e9;
+            color: #18794e;
+        }
+
+        /* FILTER */
+        .filter-area {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr auto;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .filter-area input,
+        .filter-area select {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid #dce3ec;
+            border-radius: 7px;
+            outline: none;
+            background: white;
+            font-size: 13px;
+        }
+
+        .filter-area input:focus,
+        .filter-area select:focus {
+            border-color: #2563eb;
+        }
+
+        .btn-reset {
+            background: #e8edf3;
+            color: #526174;
+        }
+
+        /* TABEL */
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 900px;
+        }
+
+        th,
+        td {
+            padding: 13px;
+            text-align: left;
+            border-bottom: 1px solid #e8edf3;
+            font-size: 13px;
+        }
+
+        th {
+            background: #f3f6fa;
+            color: #183b66;
+            white-space: nowrap;
+        }
+
+        td {
+            color: #526174;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .foto-siswa {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #e8edf3;
+        }
+
+        .foto-placeholder {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #183b66;
+            font-weight: bold;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 5px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .status-aktif {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-pindah {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-lulus {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-nonaktif {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .aksi {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-archive {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .notice {
+            margin-bottom: 16px;
+            padding: 12px 14px;
+            border-radius: 7px;
+            font-size: 13px;
+        }
+
+        .notice-success {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .notice-error,
+        .notice-warning {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 30px;
+            color: #8994a3;
+        }
+
+        .jumlah-data {
+            color: #718096;
+            font-size: 13px;
+            margin-top: 17px;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 1100px) {
+            .cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .class-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .filter-area {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 650px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 18px;
+            }
+
+            .cards {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .class-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .topbar,
+            .content-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .filter-area {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='admin-sidebar.css') }}">
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <h2>PRISMA</h2>
+        <div class="subtitle">Panel Administrator</div>
+
+        <div class="menu-title">Menu Utama</div>
+
+        <a href="{{ url_for('dashboard_admin') }}">
+            Dashboard
+        </a>
+
+        <a href="{{ url_for('admin_data_siswa') }}" class="active">
+            Data Siswa
+        </a>
+
+        <a href="{{ url_for('admin_data_guru') }}">Data Guru</a>
+        <a href="{{ url_for('admin_data_kelas') }}">Data Kelas</a>
+        <a href="{{ url_for('admin_mata_pelajaran') }}">Mata Pelajaran</a>
+        <a href="{{ url_for('admin_jadwal_pelajaran') }}">Jadwal Pelajaran</a>
+
+        <div class="menu-title">Manajemen Absensi</div>
+
+        <a href="{{ url_for('pengaturan_jadwal_admin') }}">
+            Pengaturan Jam Absensi
+        </a>
+
+        <a href="{{ url_for('admin_konfirmasi_kehadiran_guru') }}" class="admin-notification-link">
+            <span>Konfirmasi Kehadiran Guru</span>
+            {% if jumlah_konfirmasi_guru_belum_ditangani %}
+            <span class="admin-notification-badge"
+                title="{{ jumlah_konfirmasi_guru_belum_ditangani }} konfirmasi belum ditangani">
+                {{ jumlah_konfirmasi_guru_belum_ditangani }}
+            </span>
+            {% endif %}
+        </a>
+        <a href="{{ url_for('admin_arsip_konfirmasi_guru') }}">Arsip Konfirmasi & Absensi Siswa</a>
+
+        <a href="{{ url_for('admin_rekap_absensi') }}">Rekap Absensi</a>
+        <a href="{{ url_for('admin_hari_libur') }}">Hari Libur</a>
+
+        <div class="menu-title">Pengaturan Sistem</div>
+
+        <a href="{{ url_for('pengaturan_gps_admin') }}">
+            Pengaturan GPS
+        </a>
+        <a href="{{ url_for('logout_admin') }}" class="logout">
+            Keluar
+        </a>
+
+    </aside>
+
+    <!-- KONTEN UTAMA -->
+    <main class="main">
+
+        <div class="topbar">
+            <h1>Data Siswa</h1>
+
+            <div class="admin-info">
+                Administrator:
+                <strong>{{ session.get('nama_admin') }}</strong>
+            </div>
+        </div>
+
+        <!-- HEADER -->
+        <section class="page-header">
+            <h2>Manajemen Data Siswa</h2>
+            <p>
+                Halaman ini digunakan untuk mengelola seluruh data siswa
+                yang terdaftar di sekolah, termasuk siswa aktif,
+                pindah, lulus, dan nonaktif.
+            </p>
+        </section>
+
+        <!-- STATISTIK -->
+        <section class="cards">
+
+            <div class="card">
+                <p>Seluruh Siswa</p>
+                <h2>{{ total_siswa|default(0) }}</h2>
+            </div>
+
+            <div class="card">
+                <p>Siswa Aktif</p>
+                <h2>{{ total_aktif|default(0) }}</h2>
+            </div>
+
+            <div class="card pindah">
+                <p>Siswa Pindah</p>
+                <h2>{{ total_pindah|default(0) }}</h2>
+            </div>
+
+            <div class="card lulus">
+                <p>Siswa Lulus</p>
+                <h2>{{ total_lulus|default(0) }}</h2>
+            </div>
+
+        </section>
+
+        <!-- DATA SISWA -->
+        <section class="content-box">
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+            <div class="notice notice-{{ category }}" role="status">{{ message }}</div>
+            {% endfor %}
+            {% endwith %}
+
+            <div class="content-header">
+                {% if kelas_terpilih %}
+                <h3>Siswa Kelas {{ kelas_terpilih.nama_kelas }}</h3>
+                <div class="content-actions">
+                    <a href="{{ url_for('admin_data_siswa') }}" class="btn btn-reset">
+                        Pilih Kelas Lain
+                    </a>
+                    <a href="{{ url_for('admin_tambah_siswa') }}" class="btn btn-primary">
+                        + Tambah Siswa
+                    </a>
+                </div>
+                {% else %}
+                <h3>Pilih Kelas</h3>
+                <a href="{{ url_for('admin_tambah_siswa') }}" class="btn btn-primary">
+                    + Tambah Siswa
+                </a>
+                {% endif %}
+            </div>
+
+            {% if kelas_terpilih %}
+            <form method="GET" action="{{ url_for('admin_data_siswa') }}" class="filter-area">
+                <input type="hidden" name="kelas" value="{{ kelas_terpilih.id_kelas }}">
+                <input type="text" name="cari" id="cari" placeholder="Cari NISN atau nama siswa..."
+                    value="{{ request.args.get('cari', '') }}">
+
+                <select name="status" id="filterStatus">
+                    <option value="">Semua Status</option>
+                    <option value="Aktif" {% if request.args.get('status')=='Aktif' %}selected{% endif %}>
+                        Aktif
+                    </option>
+                    <option value="Pindah" {% if request.args.get('status')=='Pindah' %}selected{% endif %}>
+                        Pindah
+                    </option>
+                    <option value="Lulus" {% if request.args.get('status')=='Lulus' %}selected{% endif %}>
+                        Lulus
+                    </option>
+                    <option value="Nonaktif" {% if request.args.get('status')=='Nonaktif' %}selected{% endif %}>
+                        Nonaktif
+                    </option>
+                </select>
+
+                <button type="submit" class="btn btn-primary">Cari</button>
+                <a href="{{ url_for('admin_data_siswa', kelas=kelas_terpilih.id_kelas) }}"
+                    class="btn btn-reset">Reset</a>
+            </form>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>No.</th>
+                            <th>Foto</th>
+                            <th>NISN</th>
+                            <th>Nama Lengkap</th>
+                            <th>Email</th>
+                            <th>Kelas</th>
+                            <th>Status</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for siswa in daftar_siswa|default([]) %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td>
+                                {% if siswa.foto_wajah %}
+                                {% set foto_path = siswa.foto_wajah.replace('\\', '/') %}
+                                {% if foto_path.startswith('static/') %}
+                                {% set foto_path = foto_path[7:] %}
+                                {% elif not foto_path.startswith('uploads/') %}
+                                {% set foto_path = 'uploads/' ~ foto_path %}
+                                {% endif %}
+                                <img src="{{ url_for('static', filename=foto_path) }}" class="foto-siswa"
+                                    alt="Foto {{ siswa.Nama_Lengkap }}">
+                                {% else %}
+                                <span class="foto-siswa foto-placeholder" aria-label="Foto belum tersedia">
+                                    {{ (siswa.Nama_Lengkap or '?')[:1]|upper }}
+                                </span>
+                                {% endif %}
+                            </td>
+                            <td>{{ siswa.NISN }}</td>
+                            <td>{{ siswa.Nama_Lengkap }}</td>
+                            <td>{{ siswa.Email or '-' }}</td>
+                            <td>{{ siswa.nama_kelas or '-' }}</td>
+                            <td>
+                                {% set status = siswa.status_siswa or 'Aktif' %}
+                                <span class="status
+                                    {% if status == 'Aktif' %}status-aktif
+                                    {% elif status == 'Pindah' %}status-pindah
+                                    {% elif status == 'Lulus' %}status-lulus
+                                    {% else %}status-nonaktif
+                                    {% endif %}">
+                                    {{ status }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="aksi">
+                                    <a href="{{ url_for('admin_detail_siswa', nisn=siswa.NISN) }}"
+                                        class="btn btn-detail">Detail</a>
+                                    <a href="{{ url_for('admin_edit_siswa', nisn=siswa.NISN) }}"
+                                        class="btn btn-edit">Edit</a>
+                                    {% if siswa.status_siswa != 'Nonaktif' %}
+                                    <form method="POST"
+                                        action="{{ url_for('admin_arsip_siswa', nisn=siswa.NISN) }}"
+                                        onsubmit="return confirm('Arsipkan siswa ini? Statusnya menjadi Nonaktif, tetapi riwayat absensi dan kelas tetap tersimpan.');">
+                                        <button type="submit" class="btn btn-archive">Arsipkan</button>
+                                    </form>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="8" class="empty">Data siswa tidak ditemukan.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="jumlah-data">
+                Menampilkan {{ daftar_siswa|default([])|length }}
+                siswa di kelas {{ kelas_terpilih.nama_kelas }}.
+            </div>
+            {% else %}
+            <div class="class-grid">
+                {% for kelas in daftar_kelas|default([]) %}
+                <a href="{{ url_for('admin_data_siswa', kelas=kelas.id_kelas) }}" class="class-card">
+                    <div class="class-icon">👥</div>
+                    <h4>{{ kelas.nama_kelas }}</h4>
+                    <p>Tingkat {{ kelas.tingkat }}</p>
+                    <div class="class-footer">
+                        <span class="class-count">{{ kelas.jumlah_siswa }} siswa terdaftar</span>
+                        <span class="class-open">Lihat siswa →</span>
+                    </div>
+                </a>
+                {% else %}
+                <div class="empty">Belum ada data kelas.</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+        </section>
+
+    </main>
+
+    <script src="{{ url_for('static', filename='admin-sidebar.js') }}" defer></script>
+</body>
+
+</html>

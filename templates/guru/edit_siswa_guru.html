@@ -1,0 +1,187 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Data Siswa | E-Absensi</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: #f4f8f5;
+            color: #19352b;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 35px auto;
+        }
+
+        .card {
+            background: white;
+            padding: 28px;
+            border-radius: 16px;
+            box-shadow: 0 4px 18px rgba(20,70,45,0.05);
+        }
+
+        h1 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 23px;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #819087;
+            font-size: 13px;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #dce7df;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 14px;
+            margin-bottom: 19px;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: #08794d;
+        }
+
+        input[readonly] {
+            background: #f1f5f2;
+            color: #819087;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 5px;
+        }
+
+        button, .back {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+        }
+
+        button {
+            background: #08794d;
+            color: white;
+        }
+
+        .back {
+            background: #edf2ee;
+            color: #426451;
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+
+            .card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="card">
+
+        <h1>Edit Data Siswa</h1>
+
+        <p class="subtitle">
+            Perbarui informasi siswa yang menjadi tanggung jawab Anda.
+        </p>
+
+        <form method="POST">
+
+            <label>NISN</label>
+            <input
+                type="text"
+                value="{{ siswa.NISN }}"
+                readonly
+            >
+
+            <label>Nama Lengkap</label>
+            <input
+                type="text"
+                name="nama_lengkap"
+                value="{{ siswa.Nama_Lengkap }}"
+                required
+            >
+
+            <label>Email</label>
+            <input
+                type="email"
+                name="email"
+                value="{{ siswa.Email or '' }}"
+            >
+
+            <label>Kelas</label>
+            <select name="kelas_id" required>
+
+                {% for kelas in daftar_kelas %}
+
+                <option
+                    value="{{ kelas.id_kelas }}"
+                    {% if kelas.id_kelas == siswa.kelas_id %}selected{% endif %}
+                >
+                    {{ kelas.nama_kelas }}
+                </option>
+
+                {% endfor %}
+
+            </select>
+
+            <div class="buttons">
+
+                <a href="{{ url_for('data_siswa_guru') }}" class="back">
+                    Kembali
+                </a>
+
+                <button type="submit">
+                    Simpan Perubahan
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+</body>
+</html>

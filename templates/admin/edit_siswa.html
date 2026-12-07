@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Siswa - Admin E-Absensi</title>
+    <style>
+        * { box-sizing: border-box; font-family: Arial, sans-serif; }
+        body { margin: 0; padding: 32px 16px; background: #f4f6fa; color: #263445; }
+        main { max-width: 720px; margin: 0 auto; padding: 28px; background: white; border-radius: 12px; }
+        h1 { margin: 0 0 8px; color: #183b66; }
+        p { color: #718096; line-height: 1.5; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 24px; }
+        label { display: block; margin-bottom: 7px; color: #405168; font-size: 14px; font-weight: bold; }
+        input, select { width: 100%; padding: 11px; border: 1px solid #dce3ec; border-radius: 7px; }
+        .full { grid-column: 1 / -1; }
+        .error { padding: 12px; border-radius: 7px; color: #991b1b; background: #fee2e2; }
+        .actions { display: flex; gap: 10px; margin-top: 24px; }
+        .button { display: inline-block; border: 0; border-radius: 7px; padding: 11px 16px; background: #183b66; color: white; text-decoration: none; cursor: pointer; }
+        .secondary { background: #e8edf3; color: #405168; }
+        .foto { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; background: #e8edf3; }
+        small { display: block; margin-top: 6px; color: #718096; }
+        @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } .full { grid-column: auto; } }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>Edit Data Siswa</h1>
+        <p>NISN: <strong>{{ siswa.NISN }}</strong></p>
+        {% if error %}<div class="error" role="alert">{{ error }}</div>{% endif %}
+        <form method="POST" enctype="multipart/form-data">
+            <div class="grid">
+                <div>
+                    <label for="nama">Nama lengkap</label>
+                    <input id="nama" name="nama" value="{{ request.form.get('nama', siswa.Nama_Lengkap) }}" required>
+                </div>
+                <div>
+                    <label for="email">Email</label>
+                    <input id="email" name="email" type="email" value="{{ request.form.get('email', siswa.Email or '') }}" required>
+                </div>
+                <div>
+                    <label for="kelas_id">Kelas</label>
+                    <select id="kelas_id" name="kelas_id" required>
+                        <option value="">Pilih kelas</option>
+                        {% for kelas in daftar_kelas %}
+                        <option value="{{ kelas.id_kelas }}" {% if request.form.get('kelas_id', siswa.kelas_id|string) == kelas.id_kelas|string %}selected{% endif %}>
+                            {{ kelas.nama_kelas }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label for="status_siswa">Status</label>
+                    <select id="status_siswa" name="status_siswa" required>
+                        {% for status in ['Aktif', 'Pindah', 'Lulus', 'Nonaktif'] %}
+                        <option value="{{ status }}" {% if request.form.get('status_siswa', siswa.status_siswa or 'Aktif') == status %}selected{% endif %}>
+                            {{ status }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="full">
+                    <label>Foto saat ini</label>
+                    {% if siswa.foto_wajah %}
+                    {% set foto_path = siswa.foto_wajah.replace('\\', '/') %}
+                    {% if foto_path.startswith('static/') %}
+                    {% set foto_path = foto_path[7:] %}
+                    {% elif not foto_path.startswith('uploads/') %}
+                    {% set foto_path = 'uploads/' ~ foto_path %}
+                    {% endif %}
+                    <img class="foto" src="{{ url_for('static', filename=foto_path) }}" alt="Foto {{ siswa.Nama_Lengkap }}">
+                    {% else %}
+                    <p>Foto belum tersedia.</p>
+                    {% endif %}
+                </div>
+                <div class="full">
+                    <label for="foto_wajah">Ganti foto wajah (opsional)</label>
+                    <input id="foto_wajah" name="foto_wajah" type="file" accept=".jpg,.jpeg,.png">
+                    <small>JPG atau PNG, maksimal 5 MB. Kosongkan jika foto tidak ingin diganti.</small>
+                </div>
+            </div>
+            <div class="actions">
+                <button class="button" type="submit">Simpan Perubahan</button>
+                <a class="button secondary" href="{{ url_for('admin_data_siswa') }}">Batal</a>
+            </div>
+        </form>
+    </main>
+</body>
+</html>

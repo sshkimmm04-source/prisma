@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rekap Absensi - Admin PRESMA</title>
+    <style>
+        * { box-sizing: border-box; font-family: Arial, sans-serif; }
+        body { margin: 0; background: #f4f6fa; color: #263445; }
+        .sidebar {
+            position: fixed; inset: 0 auto 0 0; width: 250px; height: 100vh;
+            padding: 25px 18px; overflow-y: auto; background: #183b66; color: white;
+        }
+        .sidebar h2 { margin: 0; text-align: center; font-size: 22px; }
+        .subtitle { margin: 8px 0 30px; text-align: center; color: #cbd8e8; font-size: 12px; }
+        .menu-title { margin: 20px 10px 10px; color: #aebfd4; font-size: 11px; text-transform: uppercase; }
+        .sidebar a {
+            display: block; margin-bottom: 5px; padding: 12px;
+            border-radius: 7px; color: white; font-size: 14px; text-decoration: none;
+        }
+        .sidebar a:hover, .sidebar a.active { background: #2d5685; }
+        .logout { margin-top: 25px; background: #a83232; }
+        .main { min-height: 100vh; margin-left: 250px; padding: 30px; }
+        .topbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 22px; }
+        .topbar h1 { margin: 0; color: #183b66; font-size: 25px; }
+        .topbar p { margin: 7px 0 0; color: #718096; font-size: 14px; }
+        .admin-name { color: #526174; font-size: 14px; }
+        .card {
+            margin-bottom: 20px; padding: 23px; border-radius: 12px;
+            background: white; box-shadow: 0 2px 10px rgba(0,0,0,.04);
+        }
+        .card h2 { margin: 0 0 8px; color: #183b66; font-size: 18px; }
+        .description { margin: 0 0 18px; color: #718096; font-size: 13px; line-height: 1.5; }
+        .filters { display: grid; grid-template-columns: repeat(3, minmax(160px, 1fr)); gap: 14px; }
+        .field label { display: block; margin-bottom: 7px; color: #405168; font-size: 13px; font-weight: bold; }
+        .field select, .field input {
+            width: 100%; min-height: 41px; padding: 9px 11px;
+            border: 1px solid #dce3ec; border-radius: 7px; background: white; color: #263445;
+        }
+        .field input[readonly] { background: #f8fafc; color: #526174; }
+        .range { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; grid-column: 1 / -1; }
+        .actions { display: flex; gap: 10px; margin-top: 18px; }
+        .button {
+            display: inline-block; border: 0; border-radius: 7px; padding: 11px 16px;
+            background: #183b66; color: white; font-size: 13px; font-weight: bold;
+            text-decoration: none; cursor: pointer;
+        }
+        .button:hover { background: #24558d; }
+        .button-pdf { background: #147d52; }
+        .button-pdf:hover { background: #0c633f; }
+        .error { margin-bottom: 16px; padding: 12px 14px; border-radius: 7px; background: #fee2e2; color: #991b1b; font-size: 13px; }
+        .notice { margin-bottom: 16px; padding: 12px 14px; border-radius: 7px; background: #eff6ff; color: #24558b; font-size: 13px; }
+        .summary {
+            display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+            gap: 12px; margin-bottom: 16px;
+        }
+        .summary p { margin: 4px 0; color: #718096; font-size: 13px; }
+        .table-wrapper { width: 100%; overflow-x: auto; }
+        table { width: 100%; min-width: 700px; border-collapse: collapse; }
+        th, td { padding: 12px 13px; border-bottom: 1px solid #e8edf3; text-align: left; font-size: 13px; }
+        th { background: #f3f6fa; color: #183b66; white-space: nowrap; }
+        td.count, th.count, td.number, th.number { text-align: center; }
+        tbody tr:nth-child(even) { background: #fafbfd; }
+        .empty { padding: 28px; color: #8994a3; text-align: center; }
+        @media (max-width: 900px) {
+            .filters { grid-template-columns: repeat(2, minmax(150px, 1fr)); }
+        }
+        @media (max-width: 650px) {
+            .sidebar { position: relative; width: 100%; height: auto; }
+            .main { margin-left: 0; padding: 18px; }
+            .topbar, .summary { align-items: flex-start; flex-direction: column; }
+            .filters, .range { grid-template-columns: 1fr; }
+            .actions { flex-direction: column; }
+            .button { text-align: center; }
+        }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='admin-sidebar.css') }}">
+</head>
+<body>
+    <aside class="sidebar">
+        <h2>PRISMA</h2>
+        <div class="subtitle">Panel Administrator</div>
+        <div class="menu-title">Menu Utama</div>
+        <a href="{{ url_for('dashboard_admin') }}">Dashboard</a>
+        <a href="{{ url_for('admin_data_siswa') }}">Data Siswa</a>
+        <a href="{{ url_for('admin_data_guru') }}">Data Guru</a>
+        <a href="{{ url_for('admin_data_kelas') }}">Data Kelas</a>
+        <a href="{{ url_for('admin_mata_pelajaran') }}">Mata Pelajaran</a>
+        <a href="{{ url_for('admin_jadwal_pelajaran') }}">Jadwal Pelajaran</a>
+        <div class="menu-title">Manajemen Absensi</div>
+        <a href="{{ url_for('pengaturan_jadwal_admin') }}">Pengaturan Jam Absensi</a>
+        <a href="{{ url_for('admin_konfirmasi_kehadiran_guru') }}" class="admin-notification-link">
+            <span>Konfirmasi Kehadiran Guru</span>
+            {% if jumlah_konfirmasi_guru_belum_ditangani %}
+            <span class="admin-notification-badge"
+                title="{{ jumlah_konfirmasi_guru_belum_ditangani }} konfirmasi belum ditangani">
+                {{ jumlah_konfirmasi_guru_belum_ditangani }}
+            </span>
+            {% endif %}
+        </a>
+        <a href="{{ url_for('admin_arsip_konfirmasi_guru') }}">Arsip Konfirmasi & Absensi Siswa</a>
+        <a href="{{ url_for('admin_rekap_absensi') }}" class="active">Rekap Absensi</a>
+        <a href="{{ url_for('admin_hari_libur') }}">Hari Libur</a>
+        <div class="menu-title">Pengaturan Sistem</div>
+        <a href="{{ url_for('pengaturan_gps_admin') }}">Pengaturan GPS</a>
+        <a href="{{ url_for('logout_admin') }}" class="logout">Keluar</a>
+    </aside>
+
+    <main class="main">
+        <header class="topbar">
+            <div>
+                <h1>Rekap Absensi Siswa</h1>
+                <p>Buat laporan per kelas berdasarkan jadwal pelajaran dan periode.</p>
+            </div>
+            <div class="admin-name">Administrator: <strong>{{ session.get('nama_admin') }}</strong></div>
+        </header>
+
+        <section class="card">
+            <h2>Pilih Laporan</h2>
+            <p class="description">Rentang tanggal menyesuaikan periode dan tanggal acuan yang dipilih.</p>
+            {% if pesan_error %}<div class="error" role="alert">{{ pesan_error }}</div>{% endif %}
+            <form method="GET" action="{{ url_for('admin_rekap_absensi') }}">
+                <div class="filters">
+                    <div class="field">
+                        <label for="periode">Periode</label>
+                        <select id="periode" name="periode">
+                            <option value="mingguan" {% if periode == 'mingguan' %}selected{% endif %}>Mingguan</option>
+                            <option value="bulanan" {% if periode == 'bulanan' %}selected{% endif %}>Bulanan</option>
+                            <option value="semester" {% if periode == 'semester' %}selected{% endif %}>Semester</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="kelas">Kelas</label>
+                        <select id="kelas" name="kelas" required>
+                            <option value="">Pilih kelas</option>
+                            {% for kelas in daftar_kelas %}
+                            <option value="{{ kelas.id_kelas }}" {% if kelas_terpilih|string == kelas.id_kelas|string %}selected{% endif %}>
+                                {{ kelas.nama_kelas }} — {{ kelas.tahun_ajaran }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="tanggal_acuan">Tanggal acuan</label>
+                        <input id="tanggal_acuan" name="tanggal_acuan" type="date"
+                            value="{{ tanggal_acuan }}" required>
+                    </div>
+                    <div class="range">
+                        <div class="field">
+                            <label for="tanggal_mulai">Tanggal mulai</label>
+                            <input id="tanggal_mulai" type="date" value="{{ tanggal_mulai }}" readonly>
+                        </div>
+                        <div class="field">
+                            <label for="tanggal_selesai">Tanggal selesai</label>
+                            <input id="tanggal_selesai" type="date" value="{{ tanggal_selesai }}" readonly>
+                        </div>
+                    </div>
+                </div>
+                <input type="hidden" name="tampilkan" value="1">
+                <div class="actions">
+                    <button class="button" type="submit">Tampilkan Rekap</button>
+                </div>
+            </form>
+        </section>
+
+        {% if rekap %}
+        <section class="card">
+            <div class="summary">
+                <div>
+                    <h2>{{ rekap.kelas.nama_kelas }}</h2>
+                    <p>{{ label_periode }} · {{ tanggal_mulai }} s.d. {{ tanggal_selesai }}</p>
+                    <p>Tahun ajaran {{ rekap.kelas.tahun_ajaran }} · Wali kelas: {{ rekap.kelas.nama_wali or '-' }}</p>
+                </div>
+                <a class="button button-pdf"
+                    href="{{ url_for('admin_cetak_rekap_absensi', periode=periode, kelas=rekap.kelas.id_kelas, tanggal_acuan=tanggal_acuan) }}">
+                    Cetak PDF
+                </a>
+            </div>
+            <div class="notice">
+                Alfa dihitung satu kali per mata pelajaran setelah seluruh jam
+                pelajaran hari itu selesai dan belum ada catatan absensi.
+                Tanggal libur dan jadwal yang belum berlangsung tidak dihitung.
+            </div>
+            {% if rekap.hari_libur %}
+            <div class="notice">
+                <strong>Hari libur pada periode ini:</strong>
+                {% for libur in rekap.hari_libur %}
+                <span>{{ libur.tanggal.strftime('%d-%m-%Y') }} — {{ libur.nama_libur }}</span>{% if not loop.last %}; {% endif %}
+                {% endfor %}
+            </div>
+            {% endif %}
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th class="number">No.</th>
+                            <th>Nama Siswa</th>
+                            <th class="count">Hadir</th>
+                            <th class="count">Izin</th>
+                            <th class="count">Sakit</th>
+                            <th class="count">Alfa</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for siswa in rekap.daftar_siswa %}
+                        <tr>
+                            <td class="number">{{ siswa.nomor }}</td>
+                            <td>{{ siswa.nama }}</td>
+                            <td class="count">{{ siswa.Hadir }}</td>
+                            <td class="count">{{ siswa.Izin }}</td>
+                            <td class="count">{{ siswa.Sakit }}</td>
+                            <td class="count">{{ siswa.Alfa }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td class="empty" colspan="6">Belum ada siswa pada kelas ini.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        {% endif %}
+    </main>
+
+    <script>
+        const periodeInput = document.getElementById('periode');
+        const acuanInput = document.getElementById('tanggal_acuan');
+        const mulaiInput = document.getElementById('tanggal_mulai');
+        const selesaiInput = document.getElementById('tanggal_selesai');
+
+        function formatTanggal(tanggal) {
+            const tahun = tanggal.getFullYear();
+            const bulan = String(tanggal.getMonth() + 1).padStart(2, '0');
+            const hari = String(tanggal.getDate()).padStart(2, '0');
+            return `${tahun}-${bulan}-${hari}`;
+        }
+
+        function perbaruiRentang() {
+            if (!acuanInput.value) return;
+            const acuan = new Date(`${acuanInput.value}T00:00:00`);
+            let mulai;
+            let selesai;
+            if (periodeInput.value === 'mingguan') {
+                mulai = new Date(acuan);
+                const selisih = (acuan.getDay() + 6) % 7;
+                mulai.setDate(acuan.getDate() - selisih);
+                selesai = new Date(mulai);
+                selesai.setDate(mulai.getDate() + 6);
+            } else if (periodeInput.value === 'bulanan') {
+                mulai = new Date(acuan.getFullYear(), acuan.getMonth(), 1);
+                selesai = new Date(acuan.getFullYear(), acuan.getMonth() + 1, 0);
+            } else if (acuan.getMonth() >= 6) {
+                mulai = new Date(acuan.getFullYear(), 6, 1);
+                selesai = new Date(acuan.getFullYear(), 11, 31);
+            } else {
+                mulai = new Date(acuan.getFullYear(), 0, 1);
+                selesai = new Date(acuan.getFullYear(), 5, 30);
+            }
+            mulaiInput.value = formatTanggal(mulai);
+            selesaiInput.value = formatTanggal(selesai);
+        }
+
+        periodeInput.addEventListener('change', perbaruiRentang);
+        acuanInput.addEventListener('change', perbaruiRentang);
+        perbaruiRentang();
+    </script>
+    <script src="{{ url_for('static', filename='admin-sidebar.js') }}" defer></script>
+</body>
+</html>

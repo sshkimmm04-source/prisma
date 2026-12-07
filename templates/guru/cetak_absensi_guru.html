@@ -1,0 +1,307 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laporan Absensi Harian</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            color: #222;
+            background: #e9eeeb;
+            margin: 0;
+            padding: 25px;
+        }
+
+        .page {
+            max-width: 1100px;
+            margin: auto;
+            background: white;
+            padding: 35px;
+            box-shadow: 0 3px 15px rgba(0,0,0,.08);
+        }
+
+        .print-button {
+            display: block;
+            margin: 0 auto 20px;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 7px;
+            background: #08794d;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .kop {
+            text-align: center;
+            border-bottom: 3px double #222;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .kop h2 {
+            margin: 0 0 7px;
+            font-size: 21px;
+        }
+
+        .kop h3 {
+            margin: 0;
+            font-size: 17px;
+        }
+
+        .kop p {
+            margin: 6px 0 0;
+            font-size: 12px;
+        }
+
+        .judul {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .judul h3 {
+            margin-bottom: 5px;
+            text-decoration: underline;
+        }
+
+        .identitas {
+            margin-bottom: 15px;
+            font-size: 13px;
+            line-height: 1.9;
+        }
+
+        .rekap {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .rekap-item {
+            flex: 1;
+            border: 1px solid #aaa;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .rekap-item strong {
+            display: block;
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11px;
+        }
+
+        th, td {
+            border: 1px solid #555;
+            padding: 8px 6px;
+            text-align: center;
+        }
+
+        th {
+            background: #e9eee9;
+        }
+
+        td.nama {
+            text-align: left;
+        }
+
+        .paraf {
+            display: flex;
+            justify-content: space-around;
+            gap: 50px;
+            margin-top: 45px;
+            text-align: center;
+        }
+
+        .paraf-item {
+            width: 40%;
+            font-size: 13px;
+        }
+
+        .ruang-tanda-tangan {
+            height: 85px;
+        }
+
+        .nama-ttd {
+            border-top: 1px solid #222;
+            padding-top: 6px;
+        }
+
+        @media print {
+            @page {
+                size: A4 landscape;
+                margin: 12mm;
+            }
+
+            body {
+                background: white;
+                padding: 0;
+            }
+
+            .page {
+                max-width: none;
+                padding: 0;
+                box-shadow: none;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            tr {
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<button class="print-button no-print" onclick="window.print()">
+    🖨 Cetak / Simpan PDF
+</button>
+
+<div class="page">
+
+    <div class="kop">
+        <h2>MADRASAH ALIYAH NURUL WATHAN</h2>
+        <h3>LAPORAN ABSENSI HARIAN SISWA</h3>
+        <p>Tahun Pelajaran 2026/2027</p>
+    </div>
+
+    <div class="judul">
+        <h3>DAFTAR KEHADIRAN SISWA</h3>
+        <p>Tanggal:
+            {{ tanggal }}
+        </p>
+    </div>
+
+    {% if hari_libur %}
+    <p style="margin-bottom:15px;padding:10px 12px;border:1px solid #d69e2e;background:#fff8df;">
+        <strong>Sekolah libur:</strong>
+        {% for libur in hari_libur %}
+        {{ libur.nama_libur }}{% if libur.keterangan %} — {{ libur.keterangan }}{% endif %}{% if not loop.last %}; {% endif %}
+        {% endfor %}
+        Tidak ada siswa yang dihitung sebagai tidak hadir.
+    </p>
+    {% endif %}
+
+    <div class="identitas">
+        <strong>Wali Kelas:</strong> {{ nama_guru }}
+        <br>
+        <strong>Kelas:</strong>
+        {{ daftar_absensi[0].nama_kelas if daftar_absensi else '-' }}
+    </div>
+
+    <div class="rekap">
+        <div class="rekap-item">
+            <strong>{{ daftar_absensi | selectattr('status_harian', 'equalto', 'Hadir') | list | length }}</strong>
+            Hadir
+        </div>
+
+        <div class="rekap-item">
+            <strong>{{ daftar_absensi | selectattr('status_harian', 'equalto', 'Sakit') | list | length }}</strong>
+            Sakit
+        </div>
+
+        <div class="rekap-item">
+            <strong>{{ daftar_absensi | selectattr('status_harian', 'equalto', 'Izin') | list | length }}</strong>
+            Izin
+        </div>
+
+        <div class="rekap-item">
+            <strong>{{ daftar_absensi | selectattr('status_harian', 'equalto', 'Tidak Hadir') | list | length }}</strong>
+            Tidak Hadir
+        </div>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>No.</th>
+                <th>NISN</th>
+                <th>Nama Siswa</th>
+                <th>Jam Masuk</th>
+                <th>Jam Pulang</th>
+                <th>Status</th>
+                <th>Keterangan</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for siswa in daftar_absensi %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ siswa.NISN }}</td>
+                <td class="nama">{{ siswa.Nama_Lengkap }}</td>
+
+                <td>
+                    {% if siswa.jam_masuk %}
+                        {{ siswa.jam_masuk.strftime('%H:%M:%S') }}
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
+
+                <td>
+                    {% if siswa.jam_pulang %}
+                        {{ siswa.jam_pulang.strftime('%H:%M:%S') }}
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
+
+                <td>{{ siswa.status_harian }}</td>
+
+                <td>{{ siswa.alasan or '-' }}</td>
+            </tr>
+
+            {% else %}
+            <tr>
+                <td colspan="7">Belum ada data siswa.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="paraf">
+
+        <div class="paraf-item">
+            <p>Mengetahui,</p>
+            <p><strong>Wali Kelas</strong></p>
+
+            <div class="ruang-tanda-tangan"></div>
+
+            <div class="nama-ttd">
+                {{ nama_guru }}
+            </div>
+        </div>
+
+        <div class="paraf-item">
+            <p>Mengetahui,</p>
+            <p><strong>Ketua Kelas</strong></p>
+
+            <div class="ruang-tanda-tangan"></div>
+
+            <div class="nama-ttd">
+                (........................................)
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

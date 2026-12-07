@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Guru - E-Absensi</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f6fa;
+            color: #263445;
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 250px;
+            height: 100vh;
+            background: #183b66;
+            color: white;
+            padding: 25px 18px;
+            overflow-y: auto;
+        }
+
+        .sidebar h2 {
+            text-align: center;
+            font-size: 22px;
+            margin-bottom: 8px;
+        }
+
+
+
+        .subtitle {
+            text-align: center;
+            font-size: 12px;
+            color: #cbd8e8;
+            margin-bottom: 30px;
+        }
+
+        .sidebar a {
+            display: block;
+            padding: 13px 12px;
+            color: white;
+            text-decoration: none;
+            border-radius: 7px;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #2d5685;
+            color: white;
+        }
+
+        .menu-title {
+            color: #9fb4cc;
+            font-size: 11px;
+            margin: 22px 10px 10px;
+            text-transform: uppercase;
+        }
+
+        .main {
+            margin-left: 250px;
+            padding: 30px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            gap: 15px;
+        }
+
+        .topbar h1 {
+            font-size: 25px;
+        }
+
+        .topbar p {
+            color: #788595;
+            margin-top: 6px;
+            font-size: 14px;
+        }
+
+        .admin-name {
+            background: white;
+            padding: 12px 18px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, .04);
+        }
+
+        .stat-card p {
+            color: #788595;
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+
+        .stat-card h2 {
+            font-size: 27px;
+            color: #183b66;
+        }
+
+        .content-card {
+            background: white;
+            padding: 23px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, .04);
+        }
+
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .content-header h2 {
+            font-size: 19px;
+        }
+
+        .logout {
+            margin-top: 25px;
+            background: #a83232;
+            color: white !important;
+        }
+
+        .logout:hover {
+            background: #862626 !important;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 10px 15px;
+            background: #183b66;
+            color: white;
+            text-decoration: none;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .filter-form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-form input,
+        .filter-form select {
+            padding: 10px 12px;
+            border: 1px solid #dce2e9;
+            border-radius: 6px;
+            min-width: 180px;
+            outline: none;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1000px;
+        }
+
+        th,
+        td {
+            padding: 14px 12px;
+            text-align: left;
+            border-bottom: 1px solid #edf0f4;
+            font-size: 13px;
+        }
+
+        th {
+            color: #667587;
+            background: #f8fafc;
+            font-weight: 600;
+        }
+
+        .role {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            background: #e8f0fb;
+            color: #24558b;
+        }
+
+        .action {
+            color: #24558b;
+            text-decoration: none;
+            margin-right: 8px;
+            font-size: 12px;
+        }
+
+        .guru-photo {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #e8edf3;
+        }
+
+        .guru-photo-placeholder {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #183b66;
+            font-weight: bold;
+        }
+
+        .action-form {
+            display: inline;
+        }
+
+        .action-delete {
+            border: 0;
+            background: transparent;
+            color: #b42318;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .notice {
+            margin-bottom: 16px;
+            padding: 12px 14px;
+            border-radius: 7px;
+            font-size: 13px;
+        }
+
+        .notice-success {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .notice-error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .notice-warning {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .empty {
+            text-align: center;
+            color: #8995a3;
+            padding: 30px;
+        }
+
+        @media (max-width: 800px) {
+            .sidebar {
+                width: 190px;
+            }
+
+            .main {
+                margin-left: 190px;
+                padding: 20px;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 18px;
+            }
+
+            .topbar,
+            .content-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='admin-sidebar.css') }}">
+</head>
+
+<body>
+
+    <aside class="sidebar">
+        <h2>PRISMA</h2>
+        <div class="subtitle">Panel Administrator</div>
+
+        <div class="menu-title">Menu Utama</div>
+        <a href="{{ url_for('dashboard_admin') }}">Dashboard</a>
+        <a href="{{ url_for('admin_data_siswa') }}">Data Siswa</a>
+        <a href="{{ url_for('admin_data_guru') }}" class="active">Data Guru</a>
+        <a href="{{ url_for('admin_data_kelas') }}">Data Kelas</a>
+        <a href="{{ url_for('admin_mata_pelajaran') }}">Mata Pelajaran</a>
+        <a href="{{ url_for('admin_jadwal_pelajaran') }}">Jadwal Pelajaran</a>
+
+        <div class="menu-title">Manajemen Absensi</div>
+
+        <a href="{{ url_for('pengaturan_jadwal_admin') }}">
+            Pengaturan Jam Absensi
+        </a>
+
+        <a href="{{ url_for('admin_konfirmasi_kehadiran_guru') }}" class="admin-notification-link">
+            <span>Konfirmasi Kehadiran Guru</span>
+            {% if jumlah_konfirmasi_guru_belum_ditangani %}
+            <span class="admin-notification-badge"
+                title="{{ jumlah_konfirmasi_guru_belum_ditangani }} konfirmasi belum ditangani">
+                {{ jumlah_konfirmasi_guru_belum_ditangani }}
+            </span>
+            {% endif %}
+        </a>
+        <a href="{{ url_for('admin_arsip_konfirmasi_guru') }}">Arsip Konfirmasi & Absensi Siswa</a>
+
+        <a href="{{ url_for('admin_rekap_absensi') }}">Rekap Absensi</a>
+        <a href="{{ url_for('admin_hari_libur') }}">Hari Libur</a>
+
+
+        <div class="menu-title">Pengaturan Sistem</div>
+        <a href="{{ url_for('pengaturan_gps_admin') }}">Pengaturan GPS</a>
+        <a href="{{ url_for('logout_admin') }}" class="logout">Keluar</a>
+    </aside>
+
+    <main class="main">
+
+        <div class="topbar">
+            <div>
+                <h1>Data Guru</h1>
+                <p>Kelola informasi dan akun guru sekolah.</p>
+            </div>
+
+            <div class="admin-name">
+                Admin: {{ session.get('nama_admin', 'Administrator') }}
+            </div>
+        </div>
+
+        <section class="stats">
+            <div class="stat-card">
+                <p>Total Seluruh Akun</p>
+                <h2>{{ total_guru }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Akun Guru</p>
+                <h2>{{ total_guru_biasa }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Akun Admin Guru</p>
+                <h2>{{ total_admin_guru }}</h2>
+            </div>
+        </section>
+
+        <section class="content-card">
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+            <div class="notice notice-{{ category }}" role="status">{{ message }}</div>
+            {% endfor %}
+            {% endwith %}
+
+            <div class="content-header">
+                <h2>Daftar Guru</h2>
+                <a href="{{ url_for('admin_tambah_guru') }}" class="btn">+ Tambah Guru</a>
+            </div>
+
+            <form method="GET" action="{{ url_for('admin_data_guru') }}" class="filter-form">
+
+                <input type="text" name="cari" placeholder="Cari NIP, nama, atau email..." value="{{ cari }}">
+
+                <select name="role">
+                    <option value="">Semua Role</option>
+                    <option value="guru" {% if role=='guru' %}selected{% endif %}>
+                        Guru
+                    </option>
+                    <option value="admin" {% if role=='admin' %}selected{% endif %}>
+                        Admin
+                    </option>
+                </select>
+
+                <button type="submit" class="btn">Cari</button>
+                <a href="{{ url_for('admin_data_guru') }}" class="btn">Reset</a>
+            </form>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>No.</th>
+                            <th>Foto Profil</th>
+                            <th>NIP</th>
+                            <th>Nama Lengkap</th>
+                            <th>Email</th>
+                            <th>Jabatan</th>
+                            <th>Kelas Binaan</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for guru in daftar_guru %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td>
+                                {% if guru.foto_profil %}
+                                {% set foto_path = guru.foto_profil.replace('\\', '/') %}
+                                {% if foto_path.startswith('static/') %}
+                                {% set foto_path = foto_path[7:] %}
+                                {% elif not foto_path.startswith('uploads/') %}
+                                {% set foto_path = 'uploads/' ~ foto_path %}
+                                {% endif %}
+                                <img src="{{ url_for('static', filename=foto_path) }}"
+                                    class="guru-photo" alt="Foto {{ guru.nama_lengkap }}">
+                                {% else %}
+                                <span class="guru-photo guru-photo-placeholder" aria-label="Foto belum tersedia">
+                                    {{ (guru.nama_lengkap or '?')[:1]|upper }}
+                                </span>
+                                {% endif %}
+                            </td>
+                            <td>{{ guru.nip or '-' }}</td>
+                            <td>{{ guru.nama_lengkap }}</td>
+                            <td>{{ guru.email or '-' }}</td>
+                            <td>
+                                <span class="role">
+                                    {{ guru.jabatan }}
+                                </span>
+                            </td>
+                            <td>
+                                {{ guru.kelas_binaan or 'Tidak ada' }}
+                            </td>
+                            <td>
+                                <a href="{{ url_for('admin_detail_guru', id_guru=guru.id_guru) }}"
+                                    class="action">Detail</a>
+                                <a href="{{ url_for('admin_edit_guru', id_guru=guru.id_guru) }}"
+                                    class="action">Edit</a>
+                                {% if guru.role == 'guru' %}
+                                <form class="action-form" method="POST"
+                                    action="{{ url_for('admin_hapus_guru', id_guru=guru.id_guru) }}"
+                                    onsubmit="return confirm('Hapus guru beserta jadwalnya? Penghapusan dibatalkan jika jadwal memiliki riwayat absensi pelajaran.');">
+                                    <button type="submit" class="action-delete">Hapus</button>
+                                </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="8" class="empty">
+                                Belum ada data guru yang ditemukan.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="{{ url_for('static', filename='admin-sidebar.js') }}" defer></script>
+</body>
+
+</html>

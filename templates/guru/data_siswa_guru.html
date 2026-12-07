@@ -1,0 +1,213 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Siswa | E-Absensi</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: #f4f8f5;
+            color: #19352b;
+            padding: 30px;
+        }
+
+        .container { max-width: 1100px; margin: auto; }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            gap: 15px;
+        }
+
+        h1 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 25px;
+        }
+
+        .subtitle {
+            color: #819087;
+            font-size: 13px;
+            margin-top: 7px;
+        }
+
+        .back {
+            background: #08794d;
+            color: white;
+            padding: 11px 17px;
+            text-decoration: none;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .card {
+            background: white;
+            padding: 24px;
+            border-radius: 16px;
+            box-shadow: 0 4px 18px rgba(20,70,45,0.05);
+        }
+
+        .card-title {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 17px;
+            margin-bottom: 18px;
+        }
+
+        .table-wrapper { width: 100%; overflow-x: auto; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        th {
+            background: #f1f8f3;
+            color: #426451;
+            font-size: 12px;
+            text-align: left;
+            padding: 15px;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #edf2ee;
+            font-size: 13px;
+        }
+
+        .number { color: #819087; width: 55px; }
+
+        .status {
+            background: #e5f7ec;
+            color: #08794d;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .actions { display: flex; gap: 7px; }
+
+        .btn-edit, .btn-delete {
+            border: none;
+            padding: 8px 11px;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .btn-edit {
+            background: #e7f1ff;
+            color: #2463a5;
+        }
+
+        .btn-delete {
+            background: #ffebeb;
+            color: #c03939;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 35px 15px;
+            color: #819087;
+            font-size: 13px;
+        }
+
+        @media(max-width: 600px) {
+            body { padding: 17px 12px; }
+            .header { align-items: flex-start; }
+            h1 { font-size: 20px; }
+            .card { padding: 16px 12px; }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <div class="header">
+        <div>
+            <h1>Data Siswa</h1>
+            <p class="subtitle">
+                Daftar siswa yang menjadi tanggung jawab {{ nama_guru }}
+            </p>
+        </div>
+
+        <a href="/guru/dashboard" class="back">← Dashboard</a>
+    </div>
+
+    <div class="card">
+        <h2 class="card-title">Daftar Siswa Kelas</h2>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>No.</th>
+                        <th>NISN</th>
+                        <th>Nama Lengkap</th>
+                        <th>Email</th>
+                        <th>Kelas</th>
+                        <th>Status</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for siswa in daftar_siswa %}
+                    <tr>
+                        <td class="number">{{ loop.index }}</td>
+                        <td>{{ siswa.NISN }}</td>
+                        <td>{{ siswa.Nama_Lengkap }}</td>
+                        <td>{{ siswa.Email or '-' }}</td>
+                        <td>{{ siswa.nama_kelas }}</td>
+                        <td><span class="status">Aktif</span></td>
+
+                        <td>
+                            <div class="actions">
+                                <a
+                                    href="{{ url_for('edit_siswa_guru', nisn=siswa.NISN) }}"
+                                    class="btn-edit">
+                                    Edit
+                                </a>
+
+                                <form
+                                    action="{{ url_for('nonaktif_siswa_guru', nisn=siswa.NISN) }}"
+                                    method="POST"
+                                    onsubmit="return confirm('Apakah Anda yakin ingin menonaktifkan siswa ini?');">
+
+                                    <button type="submit" class="btn-delete">
+                                        Hapus
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="empty">
+                            Belum ada siswa aktif di kelas Anda,
+                            atau kelas belum ditetapkan sebagai wali kelas.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

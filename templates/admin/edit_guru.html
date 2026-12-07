@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Guru - Admin E-Absensi</title>
+    <style>
+        * { box-sizing: border-box; font-family: Arial, sans-serif; }
+        body { margin: 0; padding: 32px 16px; background: #f4f6fa; color: #263445; }
+        main { max-width: 720px; margin: 0 auto; padding: 28px; background: white; border-radius: 12px; }
+        h1 { margin: 0 0 8px; color: #183b66; }
+        p { color: #718096; line-height: 1.5; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 24px; }
+        label { display: block; margin-bottom: 7px; color: #405168; font-size: 14px; font-weight: bold; }
+        input, select { width: 100%; padding: 11px; border: 1px solid #dce3ec; border-radius: 7px; }
+        .full { grid-column: 1 / -1; }
+        .error { padding: 12px; border-radius: 7px; color: #991b1b; background: #fee2e2; }
+        .note { padding: 12px; border-radius: 7px; color: #854d0e; background: #fef9c3; }
+        .actions { display: flex; gap: 10px; margin-top: 24px; }
+        .button { display: inline-block; border: 0; border-radius: 7px; padding: 11px 16px; background: #183b66; color: white; text-decoration: none; cursor: pointer; }
+        .secondary { background: #e8edf3; color: #405168; }
+        .photo { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; background: #e8edf3; }
+        small { display: block; margin-top: 6px; color: #718096; }
+        @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } .full { grid-column: auto; } }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>Edit Data Guru</h1>
+        <p>Role akun: <strong>{{ guru.role|capitalize }}</strong></p>
+        {% if error %}<div class="error" role="alert">{{ error }}</div>{% endif %}
+        <form method="POST" enctype="multipart/form-data">
+            <div class="grid">
+                <div>
+                    <label for="nip">NIP</label>
+                    <input id="nip" name="nip" value="{{ request.form.get('nip', guru.nip or '') }}">
+                </div>
+                <div>
+                    <label for="nama_lengkap">Nama lengkap</label>
+                    <input id="nama_lengkap" name="nama_lengkap"
+                        value="{{ request.form.get('nama_lengkap', guru.nama_lengkap) }}" required>
+                </div>
+                <div class="full">
+                    <label for="email">Email</label>
+                    <input id="email" name="email" type="email"
+                        value="{{ request.form.get('email', guru.email or '') }}" required>
+                </div>
+                <div class="full">
+                    <label for="id_kelas_wali">Kelas wali</label>
+                    {% if kelas_wali_saat_ini|length > 1 %}
+                    <div class="note" role="note">
+                        Guru ini saat ini menjadi wali di beberapa kelas.
+                        Pilih satu kelas yang akan dipertahankan atau pilih opsi berhenti untuk melepas semuanya.
+                    </div>
+                    {% endif %}
+                    <select id="id_kelas_wali" name="id_kelas_wali" required>
+                        <option value="__berhenti__"
+                            {% if kelas_wali_terpilih == '__berhenti__' %}selected{% endif %}>
+                            Berhenti menjadi wali kelas (tanpa kelas binaan)
+                        </option>
+                        <option value="" disabled
+                            {% if not kelas_wali_terpilih %}selected{% endif %}>
+                            Pilih satu kelas
+                        </option>
+                        {% for kelas in daftar_kelas %}
+                        <option value="{{ kelas.id_kelas }}"
+                            {% if kelas_wali_terpilih == kelas.id_kelas|string %}selected{% endif %}
+                            {% if kelas.wali_kelas_id and kelas.wali_kelas_id != guru.id_guru %}disabled{% endif %}>
+                            {{ kelas.nama_kelas }} ({{ kelas.tingkat }})
+                            {% if kelas.wali_kelas_id == guru.id_guru %}— kelas saat ini
+                            {% elif kelas.wali_kelas_id %}— sudah ada wali: {{ kelas.nama_wali }}
+                            {% else %}— belum ada wali{% endif %}
+                        </option>
+                        {% endfor %}
+                    </select>
+                    <small>
+                        Setiap guru hanya dapat menjadi wali untuk satu kelas.
+                        Jika berhenti, semua kelas yang dibina akan dilepas.
+                        Kelas yang sudah memiliki wali lain tidak dapat dipilih.
+                    </small>
+                </div>
+                <div class="full">
+                    <label>Foto saat ini</label>
+                    {% if guru.foto_profil %}
+                    {% set foto_path = guru.foto_profil.replace('\\', '/') %}
+                    {% if foto_path.startswith('static/') %}
+                    {% set foto_path = foto_path[7:] %}
+                    {% elif not foto_path.startswith('uploads/') %}
+                    {% set foto_path = 'uploads/' ~ foto_path %}
+                    {% endif %}
+                    <img class="photo" src="{{ url_for('static', filename=foto_path) }}"
+                        alt="Foto {{ guru.nama_lengkap }}">
+                    {% else %}
+                    <p>Foto belum tersedia.</p>
+                    {% endif %}
+                </div>
+                <div class="full">
+                    <label for="foto_profil">Ganti foto profil (opsional)</label>
+                    <input id="foto_profil" name="foto_profil" type="file" accept=".jpg,.jpeg,.png">
+                    <small>JPG atau PNG, maksimal 5 MB. Kosongkan jika foto tidak ingin diganti.</small>
+                </div>
+            </div>
+            <div class="actions">
+                <button class="button" type="submit">Simpan Perubahan</button>
+                <a class="button secondary" href="{{ url_for('admin_data_guru') }}">Batal</a>
+            </div>
+        </form>
+    </main>
+</body>
+</html>

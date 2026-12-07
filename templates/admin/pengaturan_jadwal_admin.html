@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pengaturan Jam Absensi</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px 16px;
+            font-family: Arial, sans-serif;
+            color: #1e293b;
+            background: #f3f6fb;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 880px;
+            margin: 20px auto;
+        }
+
+        .page-header {
+            margin-bottom: 22px;
+        }
+
+        .page-header h1 {
+            margin: 0 0 8px;
+            color: #183b66;
+            font-size: 26px;
+        }
+
+        .page-header p {
+            margin: 0;
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .form-card {
+            padding: 26px;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            background: #fff;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, .06);
+        }
+
+        .schedule-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .schedule-section {
+            padding: 20px;
+            border: 1px solid #dbe5f1;
+            border-radius: 11px;
+            background: #f8fafc;
+        }
+
+        .schedule-section.return {
+            border-color: #bbf7d0;
+            background: #f0fdf4;
+        }
+
+        .schedule-section h2 {
+            margin: 0 0 7px;
+            color: #183b66;
+            font-size: 17px;
+        }
+
+        .schedule-section.return h2 {
+            color: #166534;
+        }
+
+        .schedule-toggle {
+            margin: 0 0 16px;
+        }
+
+        .toggle-control {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin: 0;
+            color: #334155;
+            cursor: pointer;
+        }
+
+        .toggle-control input {
+            width: 18px;
+            min-height: 18px;
+            margin: 0;
+            accent-color: #2563eb;
+        }
+
+        .schedule-section.return .toggle-control input {
+            accent-color: #059669;
+        }
+
+        .schedule-section p {
+            min-height: 38px;
+            margin: 0 0 16px;
+            color: #64748b;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        label {
+            display: block;
+            margin: 14px 0 7px;
+            color: #334155;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        input {
+            width: 100%;
+            min-height: 44px;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            background: #fff;
+            color: #1e293b;
+            font-size: 14px;
+        }
+
+        input:focus {
+            border-color: #2563eb;
+            outline: 3px solid rgba(37, 99, 235, .12);
+        }
+
+        .actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 22px;
+        }
+
+        button,
+        .back-link {
+            display: inline-block;
+            min-height: 43px;
+            padding: 12px 18px;
+            border: 0;
+            border-radius: 7px;
+            color: #fff;
+            font-size: 14px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        button {
+            background: #1d4ed8;
+        }
+
+        button:hover {
+            background: #1e40af;
+        }
+
+        .back-link {
+            background: #64748b;
+        }
+
+        .back-link:hover {
+            background: #475569;
+        }
+
+        @media (max-width: 640px) {
+            body {
+                padding: 18px 12px;
+            }
+
+            .form-card {
+                padding: 17px;
+            }
+
+            .schedule-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .schedule-section p {
+                min-height: 0;
+            }
+
+            .actions {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            button,
+            .back-link {
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="container">
+        <header class="page-header">
+            <h1>Pengaturan Jam Absensi</h1>
+            <p>
+                Atur jam serta aktifkan atau nonaktifkan absensi masuk dan pulang
+                secara terpisah.
+            </p>
+        </header>
+
+        <section class="form-card">
+            <form method="POST" action="{{ url_for('pengaturan_jadwal_admin') }}">
+                <div class="schedule-grid">
+                    <section class="schedule-section">
+                        <h2>Jadwal Absensi Masuk</h2>
+                        <p>Tentukan rentang waktu siswa dapat melakukan absensi masuk.</p>
+
+                        <div class="schedule-toggle">
+                            <label class="toggle-control" for="aktif_masuk">
+                                <input id="aktif_masuk" type="checkbox" name="aktif_masuk" value="1"
+                                    {% if jadwal and jadwal.aktif_masuk %}checked{% endif %}>
+                                <span>Aktifkan absensi masuk</span>
+                            </label>
+                        </div>
+
+                        <label for="jam_mulai_masuk">Mulai Absensi Masuk</label>
+                        <input id="jam_mulai_masuk" type="time" name="jam_mulai_masuk"
+                            value="{{ jadwal.jam_mulai_masuk if jadwal else '' }}" required>
+
+                        <label for="jam_selesai_masuk">Batas Akhir Absensi Masuk</label>
+                        <input id="jam_selesai_masuk" type="time" name="jam_selesai_masuk"
+                            value="{{ jadwal.jam_selesai_masuk if jadwal else '' }}" required>
+                    </section>
+
+                    <section class="schedule-section return">
+                        <h2>Jadwal Absensi Pulang</h2>
+                        <p>Tentukan rentang waktu siswa dapat melakukan absensi pulang.</p>
+
+                        <div class="schedule-toggle">
+                            <label class="toggle-control" for="aktif_pulang">
+                                <input id="aktif_pulang" type="checkbox" name="aktif_pulang" value="1"
+                                    {% if not jadwal or jadwal.aktif_pulang %}checked{% endif %}>
+                                <span>Aktifkan absensi pulang</span>
+                            </label>
+                        </div>
+
+                        <label for="jam_mulai_pulang">Mulai Absensi Pulang</label>
+                        <input id="jam_mulai_pulang" type="time" name="jam_mulai_pulang"
+                            value="{{ jadwal.jam_mulai_pulang if jadwal else '' }}" required>
+
+                        <label for="jam_selesai_pulang">Batas Akhir Absensi Pulang</label>
+                        <input id="jam_selesai_pulang" type="time" name="jam_selesai_pulang"
+                            value="{{ jadwal.jam_selesai_pulang if jadwal else '' }}" required>
+                    </section>
+                </div>
+
+                <div class="actions">
+                    <button type="submit">Simpan Pengaturan</button>
+                    <a class="back-link" href="{{ url_for('dashboard_admin') }}">Kembali ke Dashboard</a>
+                </div>
+            </form>
+        </section>
+    </main>
+</body>
+
+</html>

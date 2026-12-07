@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pilihan Siswa - E-Absensi</title>
+    <link rel="manifest" href="{{ url_for('static', filename='manifest.webmanifest') }}">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='presma-icon-180.png') }}">
+    <meta name="theme-color" content="#2563eb">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+            background:
+                radial-gradient(circle at 10% 10%, rgba(96, 165, 250, 0.20), transparent 30%),
+                radial-gradient(circle at 90% 25%, rgba(129, 140, 248, 0.17), transparent 28%),
+                radial-gradient(circle at 50% 100%, rgba(56, 189, 248, 0.15), transparent 35%),
+                linear-gradient(135deg, #edf5ff 0%, #f8faff 45%, #e8f1ff 100%);
+            color: #19345c;
+            padding: 30px 20px;
+        }
+
+        body::before,
+        body::after {
+            content: "";
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        body::before {
+            width: 330px;
+            height: 330px;
+            top: -130px;
+            right: -100px;
+            background: rgba(59, 130, 246, 0.08);
+            filter: blur(2px);
+        }
+
+        body::after {
+            width: 280px;
+            height: 280px;
+            bottom: -110px;
+            left: -100px;
+            background: rgba(14, 165, 233, 0.09);
+            filter: blur(3px);
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 1050px;
+            margin: auto;
+        }
+
+        /* HEADER */
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 28px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 48px;
+            height: 48px;
+            background: #2563eb;
+            color: white;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 25px;
+        }
+
+        .brand h2 {
+            font-size: 21px;
+            color: #1e3a66;
+        }
+
+        .brand span {
+            display: block;
+            font-size: 10px;
+            letter-spacing: 2px;
+            color: #8292aa;
+            margin-top: 3px;
+        }
+
+        .header-label {
+            background: white;
+            padding: 10px 16px;
+            border-radius: 30px;
+            color: #2563eb;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        /* HERO */
+        .hero {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(120deg, #2563eb, #1748b5);
+            border-radius: 25px;
+            padding: 38px;
+            color: white;
+            margin-bottom: 35px;
+            box-shadow: 0 12px 30px rgba(37, 99, 235, 0.20);
+        }
+
+        .hero::after {
+            content: "";
+            position: absolute;
+            width: 280px;
+            height: 280px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.07);
+            right: -70px;
+            top: -110px;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            max-width: 650px;
+        }
+
+        .hero small {
+            color: #c9dcff;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .hero h1 {
+            font-size: 32px;
+            margin: 13px 0 8px;
+        }
+
+        .hero h2 {
+            font-size: 23px;
+            margin-bottom: 12px;
+        }
+
+        .hero p {
+            color: #e1ebff;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .hero-info {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 23px;
+        }
+
+        .hari-libur {
+            margin: -5px 0 25px;
+            padding: 17px 20px;
+            border: 1px solid #f1d48a;
+            border-radius: 14px;
+            background: #fff8df;
+            color: #74520a;
+            line-height: 1.6;
+        }
+
+        .hari-libur h2 {
+            margin-bottom: 5px;
+            font-size: 16px;
+        }
+
+        .btn-libur {
+            display: inline-block;
+            width: 100%;
+            padding: 13px 15px;
+            border: 0;
+            border-radius: 10px;
+            background: #94a3b8;
+            color: white;
+            font-weight: 700;
+            text-align: center;
+            cursor: not-allowed;
+        }
+
+        .info-pill {
+            background: rgba(255, 255, 255, 0.17);
+            padding: 9px 15px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        /* SECTION */
+        .section-heading {
+            margin-bottom: 20px;
+        }
+
+        .section-heading h2 {
+            font-size: 23px;
+            margin-bottom: 5px;
+        }
+
+        .section-heading p {
+            font-size: 13px;
+            color: #71829c;
+        }
+
+        /* SERVICE CARDS */
+        .pilihan {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .student-menu-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .menu-tile {
+            min-width: 0;
+            padding: 16px;
+            border: 1px solid #e3ebf7;
+            border-radius: 17px;
+            background: white;
+            box-shadow: 0 6px 18px rgba(31, 65, 120, 0.06);
+        }
+
+        .menu-tile-link {
+            display: flex;
+            min-height: 82px;
+            align-items: center;
+            gap: 12px;
+            color: #19345c;
+            text-decoration: none;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .menu-tile-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 22px rgba(31, 65, 120, 0.1);
+        }
+
+        .menu-tile-disabled {
+            cursor: not-allowed;
+            opacity: 0.72;
+        }
+
+        .menu-tile-disabled:hover {
+            transform: none;
+            box-shadow: 0 6px 18px rgba(31, 65, 120, 0.06);
+        }
+
+        .menu-tile-icon {
+            display: flex;
+            width: 42px;
+            height: 42px;
+            flex: 0 0 42px;
+            align-items: center;
+            justify-content: center;
+            border-radius: 13px;
+            background: #e8f0ff;
+            font-size: 21px;
+        }
+
+        .menu-tile-title {
+            flex: 1;
+            font-size: 14px;
+            font-weight: 750;
+            line-height: 1.35;
+        }
+
+        .menu-tile-copy {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .menu-tile-status {
+            display: block;
+            margin-top: 4px;
+            color: #71829c;
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        .menu-tile-arrow {
+            color: #8292aa;
+            font-size: 18px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 22px;
+            border: 1px solid #edf1f8;
+            box-shadow: 0 7px 22px rgba(31, 65, 120, 0.07);
+            transition: 0.25s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 13px 28px rgba(31, 65, 120, 0.12);
+        }
+
+        .card-top {
+            display: flex;
+            align-items: flex-start;
+            gap: 17px;
+            margin-bottom: 22px;
+        }
+
+        .ikon {
+            width: 65px;
+            height: 65px;
+            flex-shrink: 0;
+            border-radius: 19px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+        }
+
+        .ikon-absensi {
+            background: #e8f0ff;
+        }
+
+        .ikon-izin {
+            background: #e0f8f0;
+        }
+
+        .card h2 {
+            font-size: 18px;
+            margin: 5px 0 8px;
+        }
+
+        .card p {
+            font-size: 13px;
+            color: #71829c;
+            line-height: 1.6;
+        }
+
+        .btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            width: 100%;
+            padding: 14px;
+            border-radius: 12px;
+            text-decoration: none;
+            color: white;
+            font-size: 14px;
+            font-weight: 700;
+            transition: 0.2s;
+        }
+
+        .btn-absensi {
+            background: linear-gradient(100deg, #3476f6, #2459d6);
+        }
+
+        .btn-absensi:hover {
+            background: #194bc4;
+        }
+
+        .btn-izin {
+            background: linear-gradient(100deg, #13ae85, #07966d);
+        }
+
+        .btn-izin:hover {
+            background: #07845f;
+        }
+
+        /* JADWAL PELAJARAN */
+        .jadwal-section {
+            margin-top: 0;
+        }
+
+        .jadwal-section .section-heading .btn {
+            max-width: 320px;
+            margin-top: 15px;
+        }
+
+        .today-attendance {
+            margin-top: 18px;
+            border: 1px solid #e3ebf7;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.78);
+            overflow: hidden;
+        }
+
+        .today-attendance summary {
+            padding: 16px 19px;
+            color: #1e3a66;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .today-attendance[open] summary {
+            border-bottom: 1px solid #edf1f8;
+        }
+
+        .today-attendance > .jadwal-grid,
+        .today-attendance > .jadwal-kosong {
+            margin: 16px;
+        }
+
+        .services-section {
+            margin-top: 38px;
+        }
+
+        .riwayat-pengajuan {
+            margin-top: 20px;
+            padding-top: 17px;
+            border-top: 1px solid #edf1f8;
+        }
+
+        .riwayat-pengajuan h3 {
+            margin-bottom: 12px;
+            color: #1e3a66;
+            font-size: 15px;
+        }
+
+        .riwayat-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 260px;
+            overflow-y: auto;
+            list-style: none;
+        }
+
+        .riwayat-item {
+            padding: 12px;
+            border: 1px solid #edf1f8;
+            border-radius: 12px;
+            background: #fbfdff;
+        }
+
+        .riwayat-item-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 7px;
+        }
+
+        .riwayat-item-header strong {
+            color: #405574;
+            font-size: 13px;
+        }
+
+        .riwayat-item p {
+            overflow-wrap: anywhere;
+        }
+
+        .riwayat-alasan {
+            margin-top: 5px;
+        }
+
+        .jadwal-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 17px;
+        }
+
+        .jadwal-card {
+            background: white;
+            border: 1px solid #e9eff8;
+            border-radius: 19px;
+            padding: 20px;
+            box-shadow: 0 7px 22px rgba(31, 65, 120, 0.06);
+            transition: 0.25s;
+            min-width: 0;
+        }
+
+        .jadwal-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 25px rgba(31, 65, 120, 0.11);
+        }
+
+        .jadwal-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .jadwal-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 13px;
+            background: #e8f0ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 21px;
+        }
+
+        .badge-guru {
+            display: inline-block;
+            padding: 6px 9px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .badge-reguler {
+            color: #087b55;
+            background: #dcfce9;
+        }
+
+        .badge-pengganti {
+            color: #1d4ed8;
+            background: #dbeafe;
+        }
+
+        .badge-kosong {
+            color: #b45309;
+            background: #fef3c7;
+        }
+
+        .badge-menunggu {
+            color: #92400e;
+            background: #ffedd5;
+        }
+
+        .jadwal-card h3 {
+            font-size: 17px;
+            color: #1e3a66;
+            margin-bottom: 12px;
+            line-height: 1.4;
+        }
+
+        .jadwal-detail {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            margin-bottom: 16px;
+        }
+
+        .jadwal-detail p {
+            font-size: 12px;
+            color: #71829c;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
+        .jadwal-detail strong {
+            color: #405574;
+        }
+
+        .jadwal-divider {
+            border: none;
+            border-top: 1px solid #edf1f8;
+            margin: 13px 0;
+        }
+
+        .absensi-status {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 7px;
+            font-size: 11px;
+            color: #71829c;
+            margin-bottom: 13px;
+        }
+
+        .status {
+            padding: 7px 10px;
+            border-radius: 30px;
+            font-size: 10px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .belum {
+            background: #fff1ce;
+            color: #b7791f;
+        }
+
+        .sudah {
+            background: #dcfce9;
+            color: #07845f;
+        }
+
+        .btn-jadwal {
+            display: block;
+            width: 100%;
+            padding: 11px 8px;
+            border-radius: 10px;
+            background: #edf2f8;
+            color: #8292aa;
+            text-align: center;
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: not-allowed;
+        }
+
+        .btn-jadwal.aktif {
+            background: linear-gradient(100deg, #3476f6, #2459d6);
+            color: white;
+            cursor: pointer;
+            transition: background 0.2s ease, transform 0.2s ease;
+        }
+
+        .btn-jadwal.aktif:hover {
+            background: #194bc4;
+            transform: translateY(-1px);
+        }
+
+        .jadwal-kosong {
+            background: white;
+            padding: 25px;
+            border-radius: 18px;
+            border: 1px solid #e9eff8;
+            text-align: center;
+            color: #8292aa;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .jadwal-kosong .kosong-icon {
+            font-size: 30px;
+            margin-bottom: 8px;
+        }
+
+        /* LAST SUBMISSION */
+        .aktivitas {
+            background: white;
+            border-radius: 20px;
+            padding: 22px;
+            margin-top: 25px;
+            border: 1px solid #edf1f8;
+            box-shadow: 0 7px 22px rgba(31, 65, 120, 0.06);
+        }
+
+        .aktivitas h3 {
+            font-size: 17px;
+            margin-bottom: 16px;
+        }
+
+        .aktivitas-item {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding-top: 15px;
+            border-top: 1px solid #edf1f8;
+        }
+
+        .aktivitas-icon {
+            width: 48px;
+            height: 48px;
+            background: #fff3df;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 23px;
+            flex-shrink: 0;
+        }
+
+        .aktivitas-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .aktivitas-info strong {
+            font-size: 14px;
+        }
+
+        .aktivitas-info p {
+            color: #8492a8;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .ditolak {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .belum-ada {
+            color: #8492a8;
+            font-size: 13px;
+            padding-top: 14px;
+            border-top: 1px solid #edf1f8;
+            line-height: 1.6;
+        }
+
+        /* LOGOUT */
+        .logout {
+            text-align: center;
+            margin-top: 32px;
+        }
+
+        .logout a {
+            color: #71829c;
+            font-size: 13px;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .logout a:hover {
+            color: #dc2626;
+        }
+
+        /* TABLET */
+        @media (max-width: 850px) {
+            .jadwal-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        /* MOBILE */
+        @media (max-width: 650px) {
+            body {
+                padding: 20px 15px;
+            }
+
+            .topbar {
+                margin-bottom: 22px;
+            }
+
+            .brand-icon {
+                width: 42px;
+                height: 42px;
+            }
+
+            .brand h2 {
+                font-size: 18px;
+            }
+
+            .header-label {
+                font-size: 10px;
+                padding: 8px 11px;
+            }
+
+            .hero {
+                padding: 27px 23px;
+                border-radius: 22px;
+                margin-bottom: 29px;
+            }
+
+            .hero h1 {
+                font-size: 25px;
+            }
+
+            .hero h2 {
+                font-size: 20px;
+            }
+
+            .hero p {
+                font-size: 13px;
+            }
+
+            .hero-info {
+                gap: 8px;
+            }
+
+            .info-pill {
+                font-size: 10px;
+            }
+
+            .section-heading h2 {
+                font-size: 21px;
+            }
+
+            .student-menu-grid {
+                gap: 10px;
+            }
+
+            .menu-tile {
+                padding: 12px;
+                border-radius: 15px;
+            }
+
+            .menu-tile-link {
+                min-height: 72px;
+                gap: 8px;
+            }
+
+            .menu-tile-link {
+                padding: 12px;
+            }
+
+            .menu-tile-icon {
+                width: 36px;
+                height: 36px;
+                flex-basis: 36px;
+                font-size: 18px;
+            }
+
+            .menu-tile-title {
+                font-size: 12px;
+            }
+
+            .status {
+                font-size: 10px;
+                padding: 7px 9px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .student-menu-grid {
+                gap: 8px;
+            }
+
+            .menu-tile {
+                padding: 9px;
+            }
+
+            .header-label {
+                display: none;
+            }
+
+            .menu-tile-link {
+                gap: 7px;
+                padding: 9px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <div class="topbar">
+            <div class="brand">
+                <div class="brand-icon">🎓</div>
+                <div>
+                    <h2>PRESMA</h2>
+                    <span>STUDENT PORTAL</span>
+                </div>
+            </div>
+
+            <div class="header-label">● AKUN SISWA</div>
+        </div>
+
+        <section class="hero">
+            <div class="hero-content">
+                <small>DASHBOARD SISWA</small>
+
+                <h1>Selamat datang! 👋</h1>
+
+                <h2>{{ session.get('nama_lengkap', 'Siswa') }}</h2>
+
+                <p>
+                    Kelola kehadiran dan pengajuan ketidakhadiranmu
+                    dengan mudah melalui PRESMA.
+                </p>
+
+                <div class="hero-info">
+                    <div class="info-pill">✓ Akun Aktif</div>
+                    <div class="info-pill">📅 Tahun Ajaran 2026/2027</div>
+                </div>
+            </div>
+        </section>
+
+        {% if hari_libur %}
+        <section class="hari-libur" role="status">
+            <h2>🏖️ Sekolah sedang libur</h2>
+            {% for libur in hari_libur %}
+            <p>
+                <strong>{{ libur.nama_libur }}</strong> · {{ libur.jenis_libur }}
+                {% if libur.keterangan %} — {{ libur.keterangan }}{% endif %}
+            </p>
+            {% endfor %}
+            <p>Absensi pelajaran dan absensi pulang dinonaktifkan untuk tanggal ini.</p>
+        </section>
+        {% endif %}
+
+        <section class="student-menu-grid" aria-label="Menu siswa">
+            <a class="menu-tile menu-tile-link" href="{{ url_for('halaman_absen_pelajaran') }}">
+                <span class="menu-tile-icon">📖</span>
+                <span class="menu-tile-title">Absen Pelajaran</span>
+                <span class="menu-tile-arrow">›</span>
+            </a>
+
+            <a class="menu-tile menu-tile-link" href="{{ url_for('jadwal_siswa') }}">
+                <span class="menu-tile-icon">📅</span>
+                <span class="menu-tile-title">Jadwal Pelajaran</span>
+                <span class="menu-tile-arrow">›</span>
+            </a>
+
+            {% if absensi_masuk_aktif and absensi_masuk_tersedia %}
+            <a class="menu-tile menu-tile-link"
+                href="{{ url_for('verifikasi_absen_siswa', jenis_absensi='Masuk') }}">
+                <span class="menu-tile-icon">📷</span>
+                <span class="menu-tile-title">Absensi Masuk</span>
+                <span class="menu-tile-arrow">›</span>
+            </a>
+            {% elif absensi_masuk_aktif %}
+            <div class="menu-tile menu-tile-link menu-tile-disabled" aria-disabled="true">
+                <span class="menu-tile-icon">📷</span>
+                <span class="menu-tile-copy">
+                    <span class="menu-tile-title">Absensi Masuk</span>
+                    <span class="menu-tile-status">Belum tersedia</span>
+                </span>
+            </div>
+            {% endif %}
+
+            {% if absensi_pulang_aktif and absensi_pulang_tersedia %}
+            <a class="menu-tile menu-tile-link"
+                href="{{ url_for('verifikasi_absen_siswa', jenis_absensi='Pulang') }}">
+                <span class="menu-tile-icon">📷</span>
+                <span class="menu-tile-title">Absensi Pulang</span>
+                <span class="menu-tile-arrow">›</span>
+            </a>
+            {% elif absensi_pulang_aktif %}
+            <div class="menu-tile menu-tile-link menu-tile-disabled" aria-disabled="true">
+                <span class="menu-tile-icon">📷</span>
+                <span class="menu-tile-copy">
+                    <span class="menu-tile-title">Absensi Pulang</span>
+                    <span class="menu-tile-status">Belum tersedia</span>
+                </span>
+            </div>
+            {% endif %}
+
+            <a class="menu-tile menu-tile-link" href="{{ url_for('form_keterangan') }}">
+                <span class="menu-tile-icon">📝</span>
+                <span class="menu-tile-title">Pengajuan Sakit / Izin</span>
+                <span class="menu-tile-arrow">›</span>
+            </a>
+        </section>
+
+        <div class="logout">
+            <a href="{{ url_for('logout') }}">↪ Keluar dari Akun</a>
+        </div>
+
+    </div>
+
+</body>
+
+</html>
